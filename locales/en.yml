@@ -1,0 +1,64 @@
+en:
+  theme_metadata:
+    description: "Olares community layout with editable Featured cards, compact participants and native category hierarchy."
+    settings:
+      enabled: "Enable Olares Community on the themes this component is attached to."
+      refine_forum_styles: "Apply the approved forum typography, spacing and single-square category colors."
+      use_geist_font: "Use the bundled Geist font. Turn off to inherit the parent theme font."
+      compact_participants: "Use 24px avatars. On mobile, show author and participants together."
+      show_pinned_label: "Show a Pinned label on topics currently pinned for this visitor."
+      show_home_intro: "Show the short home introduction."
+      home_title: "Home heading."
+      home_description: "Short welcome sentence."
+      start_discussion_label: "Label for the native new-topic entry."
+      show_featured: "Show Featured on the unfiltered homepage and Latest page."
+      featured_heading: "Featured section heading."
+      discussion_label: "Link label shown only when a related topic URL is supplied."
+      show_resource_navigation: "Add Explore Olares to the native sidebar."
+      resources_heading: "Resource navigation heading."
+      featured_items:
+        description: "Add, edit or remove Featured cards. Images and titles open the destination. Related discussion is optional."
+        schema:
+          properties:
+            title:
+              label: "Title"
+              description: "Required. Keep it short enough to scan in two lines."
+            url:
+              label: "Content URL"
+              description: "Required. Paste an HTTPS blog, guide, YouTube or forum link. Video covers open YouTube directly."
+            cover_image:
+              label: "Upload cover image"
+              description: "Upload a JPG, PNG or WebP image. Recommended 1200 × 675 px. Displayed at 16:9 with centered cropping. Takes priority over the image URL below."
+            cover_url:
+              label: "Cover image URL (optional)"
+              description: "Used if no uploaded cover is present. For YouTube, leaving both image fields empty uses the video thumbnail."
+            image_alt:
+              label: "Image description (optional)"
+              description: "Brief alternative text if the cover adds information beyond the title."
+            discussion_url:
+              label: "Related forum topic (optional)"
+              description: "Paste a full topic URL or a forum-relative /t/... path. Leave empty to hide Join the discussion. This field accepts a link, not a topic-search picker."
+            position:
+              label: "Display order"
+              description: "Smaller numbers appear first, for example 10, 20, 30. Equal values follow the editor list order. No value places the item last."
+            hidden:
+              label: "Hide this item"
+              description: "Keep the saved content but temporarily remove it from Featured."
+      resource_links:
+        description: "Manage sidebar destinations. Keep general Docs navigation in one place."
+        schema:
+          properties:
+            title:
+              label: "Link title"
+            url:
+              label: "Destination URL"
+            hidden:
+              label: "Hide this link"
+  featured:
+    previous: "Previous featured item"
+    next: "Next featured item"
+    position: "%{current} / %{total}"
+  people:
+    label: "People in this discussion"
+  topics:
+    pinned: "Pinned"

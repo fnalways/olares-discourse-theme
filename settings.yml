@@ -1,0 +1,135 @@
+enabled:
+  type: bool
+  default: true
+  description: "Enable this component on its attached themes."
+refine_forum_styles:
+  type: bool
+  default: true
+  description: "Apply the approved community typography, spacing and category badges."
+use_geist_font:
+  type: bool
+  default: true
+  description: "Use the bundled Geist font on public forum pages."
+compact_participants:
+  type: bool
+  default: true
+  description: "Use 24px participant avatars and a combined mobile participant group."
+show_pinned_label:
+  type: bool
+  default: true
+  description: "Label topics currently pinned for the visitor. Native pinning rules still apply."
+show_home_intro:
+  type: bool
+  default: true
+home_title:
+  type: string
+  default: "Olares Community"
+home_description:
+  type: string
+  default: "Ask a question, share your setup, or help someone out."
+start_discussion_label:
+  type: string
+  default: "Start a discussion"
+show_featured:
+  type: bool
+  default: true
+featured_heading:
+  type: string
+  default: "Featured"
+discussion_label:
+  type: string
+  default: "Join the discussion"
+featured_items:
+  type: objects
+  description: "Manage Featured cards here. Upload a cover, edit the title and destination, optionally link a forum topic, set order or hide an entry."
+  default:
+    - title: "Manage Olares with Lares"
+      url: "https://www.youtube.com/watch?v=oYmYoLPng2o"
+      discussion_url: "/t/lares-an-ai-assistant-that-works-inside-your-olares/128"
+      position: 10
+      hidden: false
+    - title: "Olares 1.12.8: Apps on your phone"
+      url: "https://www.olares.com/blog/olares-1-12-8/"
+      cover_url: "https://www.olares.com/blog/wp-content/uploads/2026/11/olares-1-12-8-20261128-v2_social.webp"
+      discussion_url: "/t/olares-1-12-8-manage-apps-from-your-phone/135"
+      position: 20
+      hidden: false
+    - title: "Get started with Lares"
+      url: "https://www.olares.com/docs/use-cases/lares"
+      cover_url: "https://www.olares.com/forum/uploads/default/optimized/1X/4a2104371a85c60e8f9fe54c296504bd3b009217_2_1380x712.png"
+      discussion_url: "/t/lares-an-ai-assistant-that-works-inside-your-olares/128"
+      position: 30
+      hidden: false
+  schema:
+    name: Featured
+    identifier: title
+    properties:
+      title:
+        type: string
+        required: true
+        validations:
+          max_length: 180
+      url:
+        type: string
+        required: true
+        validations:
+          max_length: 2048
+          url: true
+      cover_image:
+        type: upload
+      cover_url:
+        type: string
+        validations:
+          max_length: 2048
+          url: true
+      image_alt:
+        type: string
+        validations:
+          max_length: 250
+      discussion_url:
+        type: string
+        validations:
+          max_length: 2048
+          url: true
+      position:
+        type: integer
+        validations:
+          min: 0
+          max: 9999
+      hidden:
+        type: boolean
+show_resource_navigation:
+  type: bool
+  default: true
+resources_heading:
+  type: string
+  default: "Explore Olares"
+resource_links:
+  type: objects
+  default:
+    - title: "Olares OS"
+      url: "https://www.olares.com/os"
+    - title: "Olares One"
+      url: "https://www.olares.com/one"
+    - title: "App market"
+      url: "https://www.olares.com/market/"
+    - title: "Benchmarks"
+      url: "https://www.olares.com/benchmarks/"
+    - title: "Blog"
+      url: "https://www.olares.com/blog/"
+    - title: "GitHub"
+      url: "https://github.com/beclab/Olares"
+  schema:
+    name: Link
+    identifier: title
+    properties:
+      title:
+        type: string
+        required: true
+      url:
+        type: string
+        required: true
+        validations:
+          url: true
+      hidden:
+        type: boolean

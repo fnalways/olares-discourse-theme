@@ -1,0 +1,27 @@
+{
+  "name": "Olares Community",
+  "component": true,
+  "authors": "Olares",
+  "theme_version": "0.3.0",
+  "minimum_discourse_version": "2026.9.0-latest",
+  "about_url": null,
+  "license_url": null,
+  "modifiers": {
+    "svg_icons": [
+      "arrow-left",
+      "arrow-right",
+      "play",
+      "comment",
+      "plus",
+      "book-open",
+      "chart-simple",
+      "newspaper",
+      "arrow-up-right-from-square"
+    ]
+  },
+  "assets": {
+    "olares_geist_regular": "assets/geist-regular.ttf",
+    "olares_geist_medium": "assets/geist-medium.ttf",
+    "olares_geist_semibold": "assets/geist-semibold.ttf"
+  }
+}

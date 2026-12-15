@@ -1,0 +1,69 @@
+# Olares Community
+
+将已确认的社区首页设计实现为 Discourse 主题组件。讨论列表、分类、帖子详情和权限继续使用 Discourse 原生功能；Featured 和站外导航通过管理员后台维护。
+
+**版本：0.3.0。当前交付为本地源码和安装包，尚未安装到真实 Discourse 测试主题，也未上线。** 本地检查通过不等于已完成 Discourse 运行验证。
+
+## 管理员从这里开始
+
+- [安装和预览](docs/INSTALL.zh-CN.md)
+- [Featured 内容编辑指南](docs/FEATURED.zh-CN.md)
+- [GitHub 仓库与后续更新](docs/GITHUB.zh-CN.md)
+- [检查结果和安装后验收](docs/VALIDATION.md)
+
+## 已实现
+
+- 首页 Featured：16:9 封面、标题直接跳转、手动切换，不自动轮播。桌面三列，窄屏横向浏览。
+- YouTube 视频与博客、文档使用同一种卡片。点击打开内容，不嵌入播放器。
+- 有关联话题才显示 `Join the discussion`。管理员使用链接输入框填写，不需要修改代码。
+- Discourse 原生对象编辑表单：新增、删除、上传图片、替换图片、编辑标题和链接、设置排序数字、隐藏条目。字段说明提供中英文。
+- 原生讨论列表保留置顶状态，并增加置顶文字和分隔样式。
+- 列表参与者头像为 24px；手机列表将作者和其他参与者合并去重。私信继续保留原生单头像行为。
+- 子分类使用一个 10px 双色方块，颜色来自父分类和子分类；普通分类显示单色。
+- 分类列表与帖子详情沿用统一排版。没有静态演示帖子，没有额外 footer、Community Spotlight 或统计代码。
+
+## 后台入口
+
+安装并关联到一个测试主题后，进入：
+
+**Admin → Appearance → Themes and components → Components → Olares Community → Settings → featured_items → Edit**
+
+菜单名称可能随 Discourse 版本和后台语言变化。Featured 的内容保存于 Discourse 数据库；GitHub 保存组件代码和首次安装的默认值。通常的内容更新只操作后台，不提交 GitHub。
+
+## 目录
+
+```text
+about.json                         组件信息、最低版本、字体资源
+settings.yml                       后台设置和 Featured 表单结构
+common/common.scss                 首页和原生论坛样式
+javascripts/discourse/
+  api-initializers/                 原生插入位置和侧栏导航
+  components/                      Featured、首页和列表增强
+  lib/                             设置规范化与链接处理
+locales/                           中英文后台字段说明和界面文字
+assets/                            Geist 字体及授权文本
+tests/                             内容行为测试
+scripts/                           静态检查和打包
+.github/workflows/validate.yml      检查和生成安装包，不部署
+docs/                              安装、编辑、维护、验收说明
+dist/                              本地生成的交付包，不提交 Git
+```
+
+## 开发与打包
+
+需要 Node.js 22、npm 和 Python 3。安装到 Discourse 时不需要在论坛服务器运行这些命令。
+
+```sh
+npm ci --ignore-scripts --no-audit --no-fund
+npm run verify
+```
+
+生成：
+
+- `dist/olares-community-0.3.0.tar.gz`：供 Discourse “From your device” 导入的组件。
+- `dist/olares-discourse-theme-source-0.3.0.zip`：完整源码，含说明和检查工具。
+- `dist/SHA256SUMS.txt`：上述两个文件的校验值。
+
+最低版本声明为 `2026.9.0-latest`，以 Olares 论坛观察到的版本和对应源码接口为依据。具体兼容性及未验证项见 [VALIDATION.md](docs/VALIDATION.md)。本组件不是完整父主题，也不会自动修改站点配色、默认首页、原生顶部导航或分类配置。
+
+字体来源和授权见 [ASSETS.md](docs/ASSETS.md)。

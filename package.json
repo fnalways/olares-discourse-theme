@@ -1,0 +1,22 @@
+{
+  "name": "olares-discourse-theme",
+  "version": "0.3.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "check": "node scripts/check.mjs",
+    "package": "python3 scripts/package.py",
+    "verify": "npm test && npm run check && npm run package"
+  },
+  "devDependencies": {
+    "@babel/core": "^7.28.0",
+    "@babel/plugin-proposal-decorators": "^7.28.0",
+    "@glimmer/syntax": "^0.95.0",
+    "content-tag": "^4.1.0",
+    "handlebars": "^4.7.8",
+    "sass": "^1.93.0",
+    "yaml": "^2.8.0"
+  },
+  "description": "Olares Discourse theme component with admin-editable Featured content"
+}

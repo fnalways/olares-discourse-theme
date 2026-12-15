@@ -1,0 +1,64 @@
+zh_CN:
+  theme_metadata:
+    description: "Olares 社区样式，包含后台可编辑的 Featured、小头像和原生分类层级。"
+    settings:
+      enabled: "在绑定此组件的主题上启用 Olares Community。"
+      refine_forum_styles: "应用已确认的字体、间距和单个双色分类方块。"
+      use_geist_font: "使用随组件提供的 Geist 字体。关闭后沿用主主题字体。"
+      compact_participants: "使用 24px 头像；手机上合并展示发帖人和参与者。"
+      show_pinned_label: "给当前访客仍处于置顶状态的话题显示置顶文字。"
+      show_home_intro: "显示简短的首页介绍。"
+      home_title: "首页标题。"
+      home_description: "首页欢迎语。"
+      start_discussion_label: "原生发帖入口的按钮文字。"
+      show_featured: "在未筛选的首页和 Latest 页面显示 Featured。"
+      featured_heading: "Featured 区域标题。"
+      discussion_label: "填写关联话题时显示的链接文字。"
+      show_resource_navigation: "在原生侧栏加入 Explore Olares。"
+      resources_heading: "侧栏资源导航标题。"
+      featured_items:
+        description: "新增、编辑或删除精选内容。图片和标题打开内容链接；关联讨论可留空。"
+        schema:
+          properties:
+            title:
+              label: "标题"
+              description: "必填。建议保持简短，能在两行内读完。"
+            url:
+              label: "内容链接"
+              description: "必填。填写 HTTPS 博客、文档、YouTube 或论坛链接。视频封面直接打开 YouTube。"
+            cover_image:
+              label: "上传头图"
+              description: "上传 JPG、PNG 或 WebP 图片，建议 1200 × 675 px。前台按 16:9 居中裁切。上传的图片优先于下面的图片链接。"
+            cover_url:
+              label: "头图链接（可选）"
+              description: "没有上传图片时使用。YouTube 内容的两个图片字段都留空时，自动使用视频缩略图。"
+            image_alt:
+              label: "图片说明（可选）"
+              description: "图片包含标题之外的信息时，可填写简短的替代文字。"
+            discussion_url:
+              label: "关联论坛话题（可选）"
+              description: "粘贴完整的话题链接，或 /t/... 论坛内路径。留空时隐藏参与讨论入口。这是链接输入框，不是话题搜索选择器。"
+            position:
+              label: "显示顺序"
+              description: "数字越小越靠前，建议用 10、20、30。相同数字按后台列表顺序排列；未填写的排在最后。"
+            hidden:
+              label: "隐藏此内容"
+              description: "保留已填内容，暂时不在首页显示。"
+      resource_links:
+        description: "管理侧栏站外链接。通用 Docs 导航保留一个入口即可。"
+        schema:
+          properties:
+            title:
+              label: "链接名称"
+            url:
+              label: "目标链接"
+            hidden:
+              label: "隐藏此链接"
+  featured:
+    previous: "上一条精选内容"
+    next: "下一条精选内容"
+    position: "%{current} / %{total}"
+  people:
+    label: "参与此讨论的成员"
+  topics:
+    pinned: "置顶"
