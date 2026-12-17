@@ -24,12 +24,11 @@ const icons = {
 
 export default class OlaresSidebar extends Component {
   @service router;
-  @service site;
   @service sidebarState;
   @tracked expanded = false;
   @action toggle() { this.expanded = !this.expanded; }
   get visible() {
-    return !this.site.mobileView && this.sidebarState.showMainPanel &&
+    return this.sidebarState.showMainPanel &&
       !/\/(?:admin|my|u|review|chat)(?:\/|$)/.test(this.router.currentURL || "");
   }
   get menuLabel() {
@@ -80,7 +79,7 @@ export default class OlaresSidebar extends Component {
             </a>
           {{/each}}
         {{/if}}
-        <button type="button" aria-expanded={{this.expanded}} {{on "click" this.toggle}}>
+        <button type="button" aria-expanded={{if this.expanded "true" "false"}} {{on "click" this.toggle}}>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg>
           {{this.menuLabel}}
         </button>
