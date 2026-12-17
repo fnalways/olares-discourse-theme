@@ -4,7 +4,7 @@
 
 **版本：0.3.0。源码存放于个人 GitHub 仓库，另提供本地安装包。尚未安装到真实 Discourse 测试主题，也未上线。** 本地检查通过不等于已完成 Discourse 运行验证。
 
-个人仓库：[fnalways/olares-discourse-theme](https://github.com/fnalways/olares-discourse-theme)，私有，安装分支 `main`。先从 Git 安装组件，再创建并关联测试主题，最后点击 Preview。
+个人仓库：[fnalways/olares-discourse-theme](https://github.com/fnalways/olares-discourse-theme)，公开，安装分支 `main`。先从 Git 安装组件，再创建并关联测试主题，最后点击 Preview。
 
 ## 管理员从这里开始
 

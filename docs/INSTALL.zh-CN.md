@@ -10,8 +10,8 @@
 
 | 项目 | 填写内容 |
 |---|---|
-| 仓库类型 | 私有仓库 |
-| Discourse 安装地址 | `git@github.com:fnalways/olares-discourse-theme.git` |
+| 仓库类型 | 公开仓库 |
+| Discourse 安装地址 | `https://github.com/fnalways/olares-discourse-theme.git` |
 | 分支 | `main` |
 
 仓库根目录直接放置 `about.json` 和 `settings.yml`。GitHub 是组件的安装和更新来源；实际效果在 Discourse 的 **Preview** 中查看，不是在 GitHub 网页预览。
@@ -21,12 +21,12 @@
 1. 用管理员账号进入 **Admin → Appearance → Themes and components**，切换到 **Components**。
 2. 点击 **Install → From a git repository**。
 3. 粘贴上面的安装地址；如果有分支输入框，填写 `main`。
-4. 私有仓库需要配置一次访问权限：复制 Discourse 安装窗口显示的 SSH 公钥，保持这个窗口打开。
-5. 另开一个页面，进入 [个人仓库的 Deploy keys 设置](https://github.com/fnalways/olares-discourse-theme/settings/keys)，点击 **Add deploy key**。标题可填 `Olares Discourse`，粘贴刚才的公钥，**不要勾选 Allow write access**，保存。
-6. 回到 Discourse 安装窗口，点击 **Install**。
-7. 安装后应能看到 **Olares Community** 组件。此时先不关联任何正式主题，也不要选择应用到全部主题。
+4. 直接点击 **Install**。公开仓库不需要 SSH 公钥、Deploy key 或 GitHub token。
+5. 安装后应能看到 **Olares Community** 组件。此时先不关联任何正式主题，也不要选择应用到全部主题。
 
-完成这一步，只是将组件装进后台。还没有把它应用到访客正在使用的主题。私有仓库操作依据：[Discourse 官方说明](https://meta.discourse.org/t/installing-a-theme-from-a-private-git-repository/82584)。
+如果之前已经打开 SSH 安装窗口，请关闭后重新打开，将仓库地址换成上面的 HTTPS 地址；无需继续处理之前的密钥长度报错。
+
+完成这一步，只是将组件装进后台。还没有把它应用到访客正在使用的主题。安装入口参考：[Discourse 官方说明](https://meta.discourse.org/t/how-do-i-install-a-custom-theme-on-my-discourse-instance/306418)。
 
 ## 3. 创建测试主题，关联组件并预览
 
@@ -72,6 +72,6 @@
 
 ## 备选：用本地安装包代替 Git 安装
 
-如果暂时不配置私有仓库访问权限，第 2 步可改为 **Install → From your device**，上传 `olares-community-0.3.0.tar.gz`。安装完成后，照常执行第 3 步关联测试主题并 Preview。
+如果暂时不使用 Git 安装，第 2 步可改为 **Install → From your device**，上传 `olares-community-0.3.0.tar.gz`。安装完成后，照常执行第 3 步关联测试主题并 Preview。
 
 不要上传源码 ZIP 或原型 HTML。长期更新使用 Git 安装更方便；从上传安装切换到另一个 Git 安装实例前，先备份已编辑的内容，迁移说明见 [GitHub 维护指南](GITHUB.zh-CN.md)。

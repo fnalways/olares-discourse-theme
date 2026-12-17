@@ -1,16 +1,16 @@
 # 个人 GitHub 仓库和后续更新
 
-本项目使用你的个人仓库 [fnalways/olares-discourse-theme](https://github.com/fnalways/olares-discourse-theme)，私有，安装分支为 `main`。不需要创建团队仓库。
+本项目使用你的个人仓库 [fnalways/olares-discourse-theme](https://github.com/fnalways/olares-discourse-theme)，公开，安装分支为 `main`。不需要创建团队仓库。
 
 ## 从个人仓库安装
 
 在 Discourse 的 **Install → From a git repository** 中填写：
 
 ```text
-git@github.com:fnalways/olares-discourse-theme.git
+https://github.com/fnalways/olares-discourse-theme.git
 ```
 
-分支填写 `main`。私有仓库首次访问需要把 Discourse 生成的公钥添加为仓库的只读 Deploy key。然后先安装组件，再创建 `Olares Preview` 主题、关联组件、点击 Preview。逐步操作见 [安装说明](INSTALL.zh-CN.md)。
+分支填写 `main`。公开仓库可直接通过 HTTPS 安装，不需要 SSH 公钥、Deploy key 或 GitHub token。先安装组件，再创建 `Olares Preview` 主题、关联组件、点击 Preview。逐步操作见 [安装说明](INSTALL.zh-CN.md)。
 
 GitHub 负责保存和分发组件，不提供真实论坛预览；本次不启用正式主题。模板源码已按仓库根目录组织，`about.json` 位于根目录。源码、说明、字体授权、测试和工作流一起提交；`node_modules`、`dist`、环境变量文件及密钥不提交。
 
