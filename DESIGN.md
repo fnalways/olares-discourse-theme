@@ -11,4 +11,4 @@ Preserve the accepted discussion-first forum direction. This package ports that 
 - Use Discourse's native admin object editor. No bespoke CMS, JSON editing or simulated admin form.
 - No added welcome banner, homepage Community Spotlight, footer or analytics.
 
-The earlier browser prototype is the approved visual reference, not a runtime test of this package. The package still needs a real Discourse test-theme review at desktop and mobile widths; see `docs/VALIDATION.md`.
+The earlier browser prototype is the approved visual reference, not a runtime test of this package. Desktop layout was checked in a real Discourse preview. See `docs/VALIDATION.md` for remaining mobile and role checks.
