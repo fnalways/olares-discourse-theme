@@ -51,26 +51,43 @@
       .sidebar-section-link { font-size: 13px; min-height: 38px; border-radius: 5px; }
       .sidebar-section-link.active { background: var(--tertiary-very-low); }
       .topic-list { border-collapse: collapse; }
-      .topic-list th { color: var(--primary-high); font-size: 11px; font-weight: 400; padding-block: 10px; }
       .topic-list td { border-bottom: 1px solid var(--primary-low); }
-      .topic-list .topic-list-item > td { padding-block: 10px; }
-      // Core adds vertical padding inside the numeric links as well as on the cells.
-      .topic-list .topic-list-item td.num {
-        .post-activity, .badge-posts {
+      .topic-list .views { display: none; }
+      .topic-list-item.pinned + .topic-list-item:not(.pinned) td { border-top: 2px solid var(--primary-low-mid); }
+
+      // Overview and Discussions share Discourse's navigation-topics layout.
+      // Keep compact sizing confined to secondary lists, including suggested topics.
+      &:where(:not(.navigation-topics), .category, .tag) {
+        .topic-list th { color: var(--primary-high); font-size: 11px; font-weight: 400; padding-block: 10px; }
+        .topic-list .topic-list-item > td { padding-block: 10px; }
+        .topic-list .topic-list-item.pinned > td { padding-block: 7px; }
+        .topic-list .main-link a.title { font-size: 15px; font-weight: 500; line-height: 1.5; letter-spacing: -.01em; }
+        .topic-list .topic-list-item .link-bottom-line { margin-top: 3px; font-size: 11px; align-items: center; }
+        .topic-list .topic-list-item .discourse-tag.box { background: transparent; padding: 0; font-size: 11px; color: var(--oc-soft); }
+        .topic-list .topic-excerpt { font-size: 13px; line-height: 1.65; }
+        .topic-list .num { font-size: 12px; }
+        .topic-list .topic-list-item td.num :is(.badge-posts, .post-activity) {
           box-sizing: border-box;
           padding-block: 2px;
           min-height: 32px;
           align-content: center;
           vertical-align: middle;
         }
+        @media (min-width: 960px) {
+          .topic-list .topic-list-item td.main-link, .topic-list th:first-child { padding-inline-start: 0; }
+          .topic-list .topic-list-item .activity, .topic-list th.activity { padding-inline-end: 0; }
+          .topic-list .topic-list-item .posts .number { font-size: 12px; font-weight: 400; }
+        }
       }
-      .topic-list .main-link a.title { font-size: 15px; font-weight: 500; line-height: 1.5; letter-spacing: -.01em; }
-      .topic-list .link-bottom-line { margin-top: 3px; }
-      .topic-list .views { display: none; }
-      .topic-list .num { font-size: 12px; }
-      .topic-list .topic-list-item.pinned > td { padding-block: 7px; }
-      .topic-list-item.pinned + .topic-list-item:not(.pinned) td { border-top: 2px solid var(--primary-low-mid); }
-      .topic-list .topic-excerpt { font-size: 13px; line-height: 1.65; }
+      &.navigation-topics:not(.category, .tag) .topic-list {
+        th.posters::before { font-size: inherit; }
+        .oc-pinned-label { font-size: 0.875rem; }
+        td.activity .oc-activity-person { font-size: 0.8rem; }
+        // The extra username already fills the space around core's single-line date.
+        @media (min-width: 960px) {
+          td.activity .post-activity:has(.oc-activity-person) { padding-block: 2px; vertical-align: middle; }
+        }
+      }
       .category-list td { padding-block: 15px; }
       .category-list .category-description { font-size: 13px; line-height: 1.65; }
       .category-list .subcategories { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 8px; }
@@ -137,27 +154,23 @@
       &:has(.oc-start-topic):not(:has(.bulk-selecting)) .list-controls:has(.navigation-container) { display: none; }
       .list-container { margin-top: 0; padding-top: 0; }
       .topic-list-item.pinned .topic-excerpt { display: none; }
-      .topic-list-item.pinned .main-link a.title { font-size: 14px; }
       .topic-list-item.pinned + .topic-list-item:not(.pinned) td { border-top: 1px solid var(--oc-line); }
-      .topic-list tbody > .pinned + :nth-child(1 of .topic-list-item:not(.pinned)) {
-        td { padding-top: 35px; }
+      .topic-list tbody:not(:has(.bulk-selecting)) > .pinned + :nth-child(1 of .topic-list-item:not(.pinned)) {
+        td { padding-top: calc(1.5rem + var(--space-3, 0.75rem)); }
         td:first-child { position: relative; }
         td:first-child::before {
-          content: "Latest discussions"; position: absolute; top: 8px; inset-inline-start: 0;
-          color: var(--oc-soft); font-size: 12px; font-weight: 500; white-space: nowrap;
+          content: "Latest discussions"; position: absolute; top: 0.5rem; inset-inline-start: var(--space-3, 0.75rem);
+          color: var(--oc-soft); font-size: 0.875rem; line-height: 1.25; font-weight: 500; white-space: nowrap;
         }
       }
-      .topic-list tbody:has(.bulk-selecting) td::before { display: none; }
       .topic-list thead { border-bottom: 0; }
-      .topic-list th { padding-block: 13px 6px; font-size: 11px; color: var(--oc-soft); }
+      .topic-list th { color: var(--oc-soft); }
       .topic-list .topic-list-header { border: 0; }
       .topic-list td { border-color: var(--oc-line); }
     }
     .topic-list .topic-list-item .main-link a.title { color: var(--oc-copy); }
     .topic-list .topic-list-item.visited .main-link a.title { color: color-mix(in srgb, var(--primary) 86%, var(--secondary)); }
     .topic-list .topic-list-item .main-link a.title:hover { text-decoration: underline; }
-    .topic-list .topic-list-item .link-bottom-line { font-size: 11px; align-items: center; }
-    .topic-list .topic-list-item .discourse-tag.box { background: transparent; padding: 0; font-size: 11px; color: var(--oc-soft); }
     .topic-list .badge-category__name, .topic-list .num a { color: var(--oc-soft); }
     .topic-list .topic-item-metadata .oc-activity-person { display: none; }
     .topic-list th.posters::before { content: "People"; font-size: 11px; color: var(--oc-soft); font-weight: 400; }
@@ -212,18 +225,12 @@
         button[aria-expanded="true"] svg { transform: rotate(180deg); }
       }
       .topic-list .topic-list-item td { vertical-align: middle; }
-      .topic-list .topic-list-item td.main-link, .topic-list th:first-child { padding-inline-start: 0; }
-      .topic-list .topic-list-item .activity, .topic-list th.activity { width: 90px; text-align: end; padding-inline-end: 0; }
+      .topic-list .topic-list-item .activity, .topic-list th.activity { width: 90px; text-align: end; }
       .topic-list .topic-list-item .posts, .topic-list th.posts { width: 56px; text-align: end; }
       .topic-list td.activity .post-activity { display: inline-flex; flex-direction: column; align-items: flex-end; justify-content: center; gap: 2px; }
       .topic-list td.activity .oc-activity-person { display: block; order: 1; font-size: 11px; max-width: 94px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-      .topic-list .topic-list-item .posts .number { font-size: 12px; font-weight: 400; }
       .topic-list .posters a { margin-inline-end: 4px; }
       .topic-list .posters a img.avatar { box-shadow: none; border: 0; }
-      #main-outlet:has(.oc-discussions) .topic-list-item.pinned .main-link {
-        .link-top-line { display: inline; }
-        .link-bottom-line { display: inline-flex; margin: 0 0 0 12px; vertical-align: middle; }
-      }
     }
     @media (max-width: 959px) {
       .oc-discussions { padding-block: 17px 10px; }
