@@ -78,6 +78,6 @@
 
 ## 备选：用本地安装包代替 Git 安装
 
-如果暂时不使用 Git 安装，第 2 步可改为 **Install → From your device**，上传 `olares-community-0.4.3.tar.gz`。安装完成后，照常执行第 3 步关联测试主题并 Preview。
+如果暂时不使用 Git 安装，第 2 步可改为 **Install → From your device**，上传 `olares-community-0.4.4.tar.gz`。安装完成后，照常执行第 3 步关联测试主题并 Preview。
 
 不要上传源码 ZIP 或原型 HTML。长期更新使用 Git 安装更方便；从上传安装切换到另一个 Git 安装实例前，先备份已编辑的内容，迁移说明见 [GitHub 维护指南](GITHUB.zh-CN.md)。

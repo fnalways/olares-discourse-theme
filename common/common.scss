@@ -55,9 +55,10 @@
       .topic-list .views { display: none; }
       .topic-list-item.pinned + .topic-list-item:not(.pinned) td { border-top: 2px solid var(--primary-low-mid); }
 
-      // Overview and Discussions share Discourse's navigation-topics layout.
-      // Keep compact sizing confined to secondary lists, including suggested topics.
-      &:where(:not(.navigation-topics), .category, .tag) {
+      // Parent and child categories share navigation-category. Individual topics
+      // also carry .category, so keep their suggested topics compact.
+      $native-lists: ".navigation-topics:not(.category, .tag), .navigation-category";
+      &:where(:not(#{$native-lists})) {
         .topic-list th { color: var(--primary-high); font-size: 11px; font-weight: 400; padding-block: 10px; }
         .topic-list .topic-list-item > td { padding-block: 10px; }
         .topic-list .topic-list-item.pinned > td { padding-block: 7px; }
@@ -79,7 +80,7 @@
           .topic-list .topic-list-item .posts .number { font-size: 12px; font-weight: 400; }
         }
       }
-      &.navigation-topics:not(.category, .tag) .topic-list {
+      &:is(#{$native-lists}) .topic-list {
         th.posters::before { font-size: inherit; }
         .oc-pinned-label { font-size: 0.875rem; }
         td.activity .oc-activity-person { font-size: 0.8rem; }
