@@ -79,10 +79,6 @@
       .badge-category::before { content: ""; display: inline-block; flex: 0 0 auto; width: 10px; height: 10px; border-radius: 1px; background: linear-gradient(135deg, var(--parent-category-badge-color, var(--category-badge-color)) 50%, var(--category-badge-color) 50%); }
       .badge-category.--has-parent::before { background: linear-gradient(135deg, var(--parent-category-badge-color) 50%, var(--category-badge-color) 50%); }
       .badge-category.--style-icon > .d-icon:first-child:not(.d-icon-lock), .badge-category.--style-emoji > .emoji { display: none; }
-      #topic-title h1 { font-size: clamp(24px, 2.4vw, 30px); font-weight: 600; line-height: 1.2; letter-spacing: -.025em; }
-      .topic-body .cooked { font-size: 16px; line-height: 1.65; padding-block-start: 8px; }
-      .topic-body .post-menu-area { margin-block: 8px 12px; }
-      .topic-body .cooked h2 { font-size: 21px; line-height: 1.4; margin-top: 22px; }
     }
   }
   @if $compact_participants {
@@ -172,7 +168,8 @@
     @media (min-width: 960px) {
       --d-sidebar-width: 210px;
       --d-max-width: 1232px;
-      --main-outlet-padding-top: 24px;
+      // Topic pages inherit the parent theme's spacing and text-size preferences.
+      #main-outlet:not(:has(#topic-title)) { --main-outlet-padding-top: 24px; }
       .d-header { height: 72px; }
       .d-header > .wrap { max-width: none; padding-inline: clamp(20px, 2.4vw, 46px); }
       .d-header .title:not(.title--minimized) { --d-logo-height: 28px; }
