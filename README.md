@@ -2,7 +2,7 @@
 
 将已确认的社区首页设计实现为 Discourse 主题组件。讨论列表、分类、帖子详情和权限继续使用 Discourse 原生功能；Featured 和站外导航通过管理员后台维护。
 
-**版本：0.4.0。源码存放于个人 GitHub 仓库，另提供本地安装包。仅供测试主题预览，未启用为默认主题。** 已检查 Discourse 管理员桌面预览。
+**版本：0.4.1。源码存放于个人 GitHub 仓库，另提供本地安装包。仅供测试主题预览，未启用为默认主题。** 已检查 Discourse 管理员桌面预览。
 
 个人仓库：[fnalways/olares-discourse-theme](https://github.com/fnalways/olares-discourse-theme)，公开，安装分支 `main`。先从 Git 安装组件，再创建并关联测试主题，最后点击 Preview。
 
@@ -66,8 +66,8 @@ npm run verify
 
 生成：
 
-- `dist/olares-community-0.4.0.tar.gz`：供 Discourse “From your device” 导入的组件。
-- `dist/olares-discourse-theme-source-0.4.0.zip`：完整源码，含说明和检查工具。
+- `dist/olares-community-0.4.1.tar.gz`：供 Discourse “From your device” 导入的组件。
+- `dist/olares-discourse-theme-source-0.4.1.zip`：完整源码，含说明和检查工具。
 - `dist/SHA256SUMS.txt`：上述两个文件的校验值。
 
 最低版本声明为 `2026.9.0-latest`，以 Olares 论坛观察到的版本和对应源码接口为依据。具体兼容性及未验证项见 [VALIDATION.md](docs/VALIDATION.md)。本组件不是完整父主题，也不会自动修改站点配色、默认首页或分类配置。

@@ -51,26 +51,38 @@
       .sidebar-section-link { font-size: 13px; min-height: 38px; border-radius: 5px; }
       .sidebar-section-link.active { background: var(--tertiary-very-low); }
       .topic-list { border-collapse: collapse; }
-      .topic-list th { color: var(--primary-high); font-size: 11px; font-weight: 400; padding-block: 14px; }
-      .topic-list td { padding-block: 19px; border-bottom: 1px solid var(--primary-low); }
+      .topic-list th { color: var(--primary-high); font-size: 11px; font-weight: 400; padding-block: 10px; }
+      .topic-list td { border-bottom: 1px solid var(--primary-low); }
+      .topic-list .topic-list-item > td { padding-block: 10px; }
+      // Core adds vertical padding inside the numeric links as well as on the cells.
+      .topic-list .topic-list-item td.num {
+        .post-activity, .badge-posts {
+          box-sizing: border-box;
+          padding-block: 2px;
+          min-height: 32px;
+          align-content: center;
+          vertical-align: middle;
+        }
+      }
       .topic-list .main-link a.title { font-size: 15px; font-weight: 500; line-height: 1.5; letter-spacing: -.01em; }
-      .topic-list .link-bottom-line { margin-top: 6px; font-size: 12px; }
+      .topic-list .link-bottom-line { margin-top: 3px; }
       .topic-list .views { display: none; }
       .topic-list .num { font-size: 12px; }
-      .topic-list-item.pinned td { padding-block: 12px; }
-      .topic-list-item.pinned + .topic-list-item:not(.pinned) td { border-top: 2px solid var(--primary-low-mid); padding-top: 23px; }
+      .topic-list .topic-list-item.pinned > td { padding-block: 7px; }
+      .topic-list-item.pinned + .topic-list-item:not(.pinned) td { border-top: 2px solid var(--primary-low-mid); }
       .topic-list .topic-excerpt { font-size: 13px; line-height: 1.65; }
-      .category-list td { padding-block: 22px; }
+      .category-list td { padding-block: 15px; }
       .category-list .category-description { font-size: 13px; line-height: 1.65; }
-      .category-list .subcategories { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 12px; }
+      .category-list .subcategories { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 8px; }
       .subcategory-list { margin-block: 14px 22px; }
       .badge-category { --category-badge-size: 10px; --category-badge-border-radius: 1px; align-items: baseline; }
       .badge-category::before { content: ""; display: inline-block; flex: 0 0 auto; width: 10px; height: 10px; border-radius: 1px; background: linear-gradient(135deg, var(--parent-category-badge-color, var(--category-badge-color)) 50%, var(--category-badge-color) 50%); }
       .badge-category.--has-parent::before { background: linear-gradient(135deg, var(--parent-category-badge-color) 50%, var(--category-badge-color) 50%); }
       .badge-category.--style-icon > .d-icon:first-child:not(.d-icon-lock), .badge-category.--style-emoji > .emoji { display: none; }
-      #topic-title h1 { font-size: clamp(28px, 3vw, 36px); font-weight: 600; line-height: 1.2; letter-spacing: -.025em; }
-      .topic-body .cooked { font-size: 16px; line-height: 1.8; }
-      .topic-body .cooked h2 { font-size: 22px; line-height: 1.4; margin-top: 28px; }
+      #topic-title h1 { font-size: clamp(24px, 2.4vw, 30px); font-weight: 600; line-height: 1.2; letter-spacing: -.025em; }
+      .topic-body .cooked { font-size: 16px; line-height: 1.65; padding-block-start: 8px; }
+      .topic-body .post-menu-area { margin-block: 8px 12px; }
+      .topic-body .cooked h2 { font-size: 21px; line-height: 1.4; margin-top: 22px; }
     }
   }
   @if $compact_participants {
@@ -129,14 +141,13 @@
       &:has(.oc-start-topic):not(:has(.bulk-selecting)) .list-controls:has(.navigation-container) { display: none; }
       .list-container { margin-top: 0; padding-top: 0; }
       .topic-list-item.pinned .topic-excerpt { display: none; }
-      .topic-list-item.pinned td { padding-block: 10px; }
       .topic-list-item.pinned .main-link a.title { font-size: 14px; }
       .topic-list-item.pinned + .topic-list-item:not(.pinned) td { border-top: 1px solid var(--oc-line); }
       .topic-list tbody > .pinned + :nth-child(1 of .topic-list-item:not(.pinned)) {
-        td { padding-top: 48px; }
+        td { padding-top: 35px; }
         td:first-child { position: relative; }
         td:first-child::before {
-          content: "Latest discussions"; position: absolute; top: 15px; inset-inline-start: 0;
+          content: "Latest discussions"; position: absolute; top: 8px; inset-inline-start: 0;
           color: var(--oc-soft); font-size: 12px; font-weight: 500; white-space: nowrap;
         }
       }
@@ -155,8 +166,8 @@
     .topic-list .topic-item-metadata .oc-activity-person { display: none; }
     .topic-list th.posters::before { content: "People"; font-size: 11px; color: var(--oc-soft); font-weight: 400; }
     .topic-list .oc-pinned-label { margin-inline-start: 8px; color: var(--oc-soft); }
-    .d-header .login-button, .navigation-controls .btn-primary { background: var(--primary); color: var(--secondary); border-radius: 6px; }
-    .d-header .login-button .d-icon, .navigation-controls .btn-primary .d-icon { color: inherit; }
+    .d-header .login-button, .navigation-controls .btn-primary, #topic-footer-buttons .btn-primary:has(.d-icon-reply) { background: var(--primary); color: var(--secondary); border-radius: 6px; }
+    .d-header .login-button .d-icon, .navigation-controls .btn-primary .d-icon, #topic-footer-buttons .btn-primary .d-icon-reply { color: inherit; }
     .nav-pills > li > a.active { color: var(--oc-accent); border-bottom-color: currentColor; }
     @media (min-width: 960px) {
       --d-sidebar-width: 210px;
@@ -207,7 +218,7 @@
       .topic-list .topic-list-item td.main-link, .topic-list th:first-child { padding-inline-start: 0; }
       .topic-list .topic-list-item .activity, .topic-list th.activity { width: 90px; text-align: end; padding-inline-end: 0; }
       .topic-list .topic-list-item .posts, .topic-list th.posts { width: 56px; text-align: end; }
-      .topic-list td.activity .post-activity { display: inline-flex; flex-direction: column; align-items: flex-end; gap: 3px; }
+      .topic-list td.activity .post-activity { display: inline-flex; flex-direction: column; align-items: flex-end; justify-content: center; gap: 2px; }
       .topic-list td.activity .oc-activity-person { display: block; order: 1; font-size: 11px; max-width: 94px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
       .topic-list .topic-list-item .posts .number { font-size: 12px; font-weight: 400; }
       .topic-list .posters a { margin-inline-end: 4px; }
