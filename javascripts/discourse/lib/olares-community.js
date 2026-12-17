@@ -31,7 +31,7 @@ export function isHomeUrl(currentUrl, base = "") {
   const mount = basePath(base);
   if (mount && (path === mount || path.startsWith(`${mount}/`))) path = path.slice(mount.length) || "/";
   const filters = ["page", "category", "tags", "tags[]", "q", "order", "ascending", "status", "state", "period", "filter", "f", "subset"];
-  return ["/", "/latest"].includes(path) && !filters.some(key => url.searchParams.has(key));
+  return path === "/" && !filters.some(key => url.searchParams.has(key));
 }
 
 export function youtubeId(value) {

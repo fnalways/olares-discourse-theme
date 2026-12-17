@@ -1,4 +1,7 @@
 import { apiInitializer } from "discourse/lib/api";
+import OlaresSidebar from "../components/olares-sidebar";
+import OlaresHeader from "../components/olares-header";
+import OlaresActivity from "../components/olares-activity";
 import OlaresHome from "../components/olares-home";
 import OlaresMobilePeople from "../components/olares-mobile-people";
 import OlaresMobileAvatar from "../components/olares-mobile-avatar";
@@ -8,6 +11,11 @@ import { cleanLinks } from "../lib/olares-community";
 export default apiInitializer((api) => {
   if (!settings.enabled) return;
   api.renderInOutlet("discovery-list-controls-above", OlaresHome);
+  if (settings.refine_forum_styles) {
+    api.renderInOutlet("before-sidebar-sections", OlaresSidebar);
+    api.headerButtons.add("olares-site-links", OlaresHeader, { before: "auth" });
+    api.renderInOutlet("topic-list-before-relative-date", OlaresActivity);
+  }
   if (settings.compact_participants) {
     api.renderInOutlet("topic-list-item-mobile-avatar", OlaresMobileAvatar);
     api.renderInOutlet("topic-list-after-main-link", OlaresMobilePeople);

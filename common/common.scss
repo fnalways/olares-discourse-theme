@@ -96,3 +96,134 @@
     .oc-home .oc-discussion-link { min-height: 40px; }
   }
 }
+
+// Keep all native controls on filtered lists and /latest. Only the overview is condensed.
+@if $enabled and $refine_forum_styles {
+  .oc-sidebar, .oc-header-links, .oc-activity-person { display: none; }
+  body:not(.admin-interface) {
+    --oc-accent: light-dark(#8b351d, #ffb8a4);
+    --oc-highlight: light-dark(#fdf3ef, #472922);
+    --oc-line: color-mix(in srgb, var(--primary) 10%, var(--secondary));
+    --oc-soft: color-mix(in srgb, var(--primary) 70%, var(--secondary));
+    --oc-copy: color-mix(in srgb, var(--primary) 98%, var(--secondary));
+    .oc-home { margin-bottom: 0; --oc-line: color-mix(in srgb, var(--primary) 10%, var(--secondary)); }
+    .oc-home-intro { padding-block: 20px 16px; }
+    .oc-home-intro h1 { font-size: clamp(26px, 2vw, 32px); }
+    .oc-featured { padding-block: 4px 18px; }
+    .oc-featured-heading { margin-bottom: 9px; }
+    .oc-featured-card h3 { margin-block: 12px 5px; min-height: 0; }
+    .oc-featured-card { display: flex; flex-direction: column; align-items: flex-start; }
+    .oc-discussion-link { margin-top: auto; color: var(--oc-accent, #8b351d); }
+    .oc-discussion-link svg { width: 14px; height: 14px; }
+    .oc-home-intro p, .oc-discussions p { color: var(--oc-soft); }
+    .oc-discussions {
+      display: flex; gap: 16px; align-items: center; justify-content: space-between;
+      padding: 24px 0 13px; border-bottom: 1px solid var(--oc-line);
+      h2 { margin: 0; font-size: 18px; letter-spacing: -.02em; font-weight: 600; line-height: 1.4; }
+      p { margin: 4px 0 0; font-size: 12px; line-height: 1.5; }
+      > a { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--oc-soft); min-height: 38px; }
+      > a svg { width: 14px; height: 14px; }
+    }
+    #main-outlet:has(.oc-discussions) {
+      padding-top: 0;
+      &:has(.oc-start-topic):not(:has(.bulk-selecting)) .list-controls:has(.navigation-container) { display: none; }
+      .list-container { margin-top: 0; padding-top: 0; }
+      .topic-list-item.pinned .topic-excerpt { display: none; }
+      .topic-list-item.pinned td { padding-block: 10px; }
+      .topic-list-item.pinned .main-link a.title { font-size: 14px; }
+      .topic-list-item.pinned + .topic-list-item:not(.pinned) td { border-top: 1px solid var(--oc-line); }
+      .topic-list tbody > .pinned + :nth-child(1 of .topic-list-item:not(.pinned)) {
+        td { padding-top: 48px; }
+        td:first-child { position: relative; }
+        td:first-child::before {
+          content: "Latest discussions"; position: absolute; top: 15px; inset-inline-start: 0;
+          color: var(--oc-soft); font-size: 12px; font-weight: 500; white-space: nowrap;
+        }
+      }
+      .topic-list tbody:has(.bulk-selecting) td::before { display: none; }
+      .topic-list thead { border-bottom: 0; }
+      .topic-list th { padding-block: 13px 6px; font-size: 11px; color: var(--oc-soft); }
+      .topic-list .topic-list-header { border: 0; }
+      .topic-list td { border-color: var(--oc-line); }
+    }
+    .topic-list .topic-list-item .main-link a.title { color: var(--oc-copy); }
+    .topic-list .topic-list-item.visited .main-link a.title { color: color-mix(in srgb, var(--primary) 86%, var(--secondary)); }
+    .topic-list .topic-list-item .main-link a.title:hover { text-decoration: underline; }
+    .topic-list .topic-list-item .link-bottom-line { font-size: 11px; align-items: center; }
+    .topic-list .topic-list-item .discourse-tag.box { background: transparent; padding: 0; font-size: 11px; color: var(--oc-soft); }
+    .topic-list .badge-category__name, .topic-list .num a { color: var(--oc-soft); }
+    .topic-list .topic-item-metadata .oc-activity-person { display: none; }
+    .topic-list th.posters::before { content: "People"; font-size: 11px; color: var(--oc-soft); font-weight: 400; }
+    .topic-list .oc-pinned-label { margin-inline-start: 8px; color: var(--oc-soft); }
+    .d-header .login-button, .navigation-controls .btn-primary { background: var(--primary); color: var(--secondary); border-radius: 6px; }
+    .d-header .login-button .d-icon, .navigation-controls .btn-primary .d-icon { color: inherit; }
+    .nav-pills > li > a.active { color: var(--oc-accent); border-bottom-color: currentColor; }
+    @media (min-width: 960px) {
+      --d-sidebar-width: 210px;
+      --d-max-width: 1232px;
+      --main-outlet-padding-top: 24px;
+      .d-header { height: 72px; }
+      .d-header > .wrap { max-width: none; padding-inline: clamp(20px, 2.4vw, 46px); }
+      .d-header .title:not(.title--minimized) { --d-logo-height: 28px; }
+      .d-header .title:not(.title--minimized)::after {
+        content: "Community"; padding-inline-start: 20px; margin-inline-start: 22px;
+        border-inline-start: 1px solid var(--oc-line); color: var(--header_primary);
+        font-size: 14px; font-weight: 400; line-height: 24px; white-space: nowrap;
+      }
+      .d-header .header-sidebar-toggle .btn { font-size: 13px; }
+      .d-header .floating-search-input-wrapper { justify-content: end; margin-inline: 20px 26px; min-width: 0; }
+      .d-header .floating-search-input { max-width: 340px; }
+      .d-header .floating-search-input .search-menu .search-input {
+        font-size: 13px; border-radius: 6px; min-height: 36px; background: var(--primary-very-low);
+      }
+      .oc-header-links { display: inline-flex; gap: 24px; align-items: center; margin-inline-end: 22px; }
+      .oc-header-links a { color: var(--header_primary); font-size: 13px; white-space: nowrap; }
+      .oc-header-links a:hover { text-decoration: underline; text-underline-offset: 3px; }
+      .oc-header-links a[href="https://www.olares.com/"]::after { content: " ↗"; color: var(--oc-soft); }
+      #main-outlet-wrapper.wrap { max-width: 1500px; column-gap: 36px; }
+      #main-outlet { min-width: 0; }
+      .sidebar-wrapper #d-sidebar:has(.oc-sidebar) { border: 0; overflow-y: auto; scrollbar-width: thin; }
+      #d-sidebar:has(.oc-sidebar) .sidebar-sections { flex: none; overflow: visible; padding-block: 10px 20px; }
+      #d-sidebar:has(.oc-sidebar[data-expanded="no"]) .sidebar-sections,
+      #d-sidebar:has(.oc-sidebar) [data-section-name="olares-resources"] { display: none; }
+      #d-sidebar:has(.oc-sidebar) .sidebar-footer-wrapper { margin-top: auto; }
+      .oc-sidebar {
+        display: flex; flex-direction: column; gap: 4px; padding: 32px 8px 16px; flex: none;
+        a, button {
+          display: flex; align-items: center; gap: 11px; min-height: 39px; padding: 0 12px;
+          color: var(--oc-soft); border: none; background: none; border-radius: 5px;
+          font: inherit; font-size: 13px; cursor: pointer; text-align: start; overflow-wrap: anywhere;
+        }
+        a:hover, button:hover { color: var(--primary); background: var(--primary-very-low); }
+        a[aria-current="page"] { background: var(--oc-highlight); color: var(--oc-accent); font-weight: 500; }
+        a:focus-visible, button:focus-visible { outline: 2px solid var(--tertiary); }
+        svg { width: 16px; height: 16px; flex: none; stroke: currentColor; stroke-width: 1.45; fill: none; stroke-linejoin: round; stroke-linecap: round; }
+        .oc-outward { margin-inline-start: auto; width: 11px; height: 11px; }
+        h2 { font-size: 12px; font-weight: 500; margin: 20px 12px 6px; color: var(--oc-soft); }
+        button { margin-top: 10px; font-size: 12px; }
+        button[aria-expanded="true"] svg { transform: rotate(180deg); }
+      }
+      .topic-list .topic-list-item td { vertical-align: middle; }
+      .topic-list .topic-list-item td.main-link, .topic-list th:first-child { padding-inline-start: 0; }
+      .topic-list .topic-list-item .activity, .topic-list th.activity { width: 90px; text-align: end; padding-inline-end: 0; }
+      .topic-list .topic-list-item .posts, .topic-list th.posts { width: 56px; text-align: end; }
+      .topic-list td.activity .post-activity { display: inline-flex; flex-direction: column; align-items: flex-end; gap: 3px; }
+      .topic-list td.activity .oc-activity-person { display: block; order: 1; font-size: 11px; max-width: 94px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .topic-list .topic-list-item .posts .number { font-size: 12px; font-weight: 400; }
+      .topic-list .posters a { margin-inline-end: 4px; }
+      .topic-list .posters a img.avatar { box-shadow: none; border: 0; }
+      #main-outlet:has(.oc-discussions) .topic-list-item.pinned .main-link {
+        .link-top-line { display: inline; }
+        .link-bottom-line { display: inline-flex; margin: 0 0 0 12px; vertical-align: middle; }
+      }
+    }
+    @media (max-width: 959px) {
+      .oc-discussions { padding-block: 17px 10px; }
+      .oc-discussions h2 { font-size: 17px; }
+      .oc-discussions p { font-size: 11px; }
+      .oc-home-intro { padding-top: 17px; }
+    }
+  }
+  html[lang^="zh"] body #main-outlet:has(.oc-discussions) .topic-list tbody > tr.pinned + :nth-child(1 of .topic-list-item:not(.pinned)) > td:first-child::before { content: "最新讨论"; }
+  html[lang^="zh"] body .topic-list th.posters::before { content: "参与者"; }
+}

@@ -11,7 +11,7 @@ en:
       home_title: "Home heading."
       home_description: "Short welcome sentence."
       start_discussion_label: "Label for the native new-topic entry."
-      show_featured: "Show Featured on the unfiltered homepage and Latest page."
+      show_featured: "Show Featured on the unfiltered homepage only."
       featured_heading: "Featured section heading."
       discussion_label: "Link label shown only when a related topic URL is supplied."
       show_resource_navigation: "Add Explore Olares to the native sidebar."
@@ -54,6 +54,16 @@ en:
               label: "Destination URL"
             hidden:
               label: "Hide this link"
+      header_links:
+        description: "Desktop header links. Hide duplicates if the parent theme already has these links."
+        schema:
+          properties:
+            title:
+              label: "Link title"
+            url:
+              label: "Destination URL"
+            hidden:
+              label: "Hide this link"
   featured:
     previous: "Previous featured item"
     next: "Next featured item"
@@ -62,3 +72,15 @@ en:
     label: "People in this discussion"
   topics:
     pinned: "Pinned"
+  navigation:
+    overview: "Overview"
+    discussions: "Discussions"
+    categories: "Categories"
+    announcements: "Announcements"
+    help: "Get help"
+    showcase: "Show & tell"
+    more: "More forum links"
+    less: "Fewer forum links"
+    latest: "Latest discussions"
+    people: "People"
+    intro: "Pinned topics and recent activity"

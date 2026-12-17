@@ -11,7 +11,7 @@ zh_CN:
       home_title: "首页标题。"
       home_description: "首页欢迎语。"
       start_discussion_label: "原生发帖入口的按钮文字。"
-      show_featured: "在未筛选的首页和 Latest 页面显示 Featured。"
+      show_featured: "仅在未筛选的首页显示 Featured。"
       featured_heading: "Featured 区域标题。"
       discussion_label: "填写关联话题时显示的链接文字。"
       show_resource_navigation: "在原生侧栏加入 Explore Olares。"
@@ -54,6 +54,16 @@ zh_CN:
               label: "目标链接"
             hidden:
               label: "隐藏此链接"
+      header_links:
+        description: "桌面顶栏链接。若父主题已有相同入口，可在这里隐藏重复项。"
+        schema:
+          properties:
+            title:
+              label: "链接名称"
+            url:
+              label: "目标链接"
+            hidden:
+              label: "隐藏此链接"
   featured:
     previous: "上一条精选内容"
     next: "下一条精选内容"
@@ -62,3 +72,15 @@ zh_CN:
     label: "参与此讨论的成员"
   topics:
     pinned: "置顶"
+  navigation:
+    overview: "概览"
+    discussions: "讨论"
+    categories: "分类"
+    announcements: "公告"
+    help: "获取帮助"
+    showcase: "社区分享"
+    more: "更多论坛导航"
+    less: "收起论坛导航"
+    latest: "最新讨论"
+    people: "参与者"
+    intro: "置顶话题和近期讨论"

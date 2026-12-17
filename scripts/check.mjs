@@ -68,7 +68,7 @@ for (const [key, value] of Object.entries(settings)) {
 for (const locale of ["en", "zh_CN"]) {
   const data = YAML.parse(fs.readFileSync(`locales/${locale}.yml`, "utf8"))[locale];
   for (const key of Object.keys(settings)) assert.ok(data.theme_metadata.settings[key], `${locale}: ${key}`);
-  for (const collection of ["featured_items", "resource_links"]) {
+  for (const collection of ["featured_items", "resource_links", "header_links"]) {
     for (const field of Object.keys(settings[collection].schema.properties)) {
       assert.ok(data.theme_metadata.settings[collection].schema.properties[field]?.label, `${locale}: ${collection}.${field}`);
     }

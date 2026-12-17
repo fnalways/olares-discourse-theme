@@ -133,3 +133,24 @@ resource_links:
           url: true
       hidden:
         type: boolean
+header_links:
+  type: objects
+  default:
+    - title: "Docs"
+      url: "https://www.olares.com/docs/manual/overview"
+    - title: "Olares.com"
+      url: "https://www.olares.com/"
+  schema:
+    name: Link
+    identifier: title
+    properties:
+      title:
+        type: string
+        required: true
+      url:
+        type: string
+        required: true
+        validations:
+          url: true
+      hidden:
+        type: boolean

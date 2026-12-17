@@ -4,6 +4,12 @@
 
 “主题”承载论坛整体外观；“组件”添加 Featured 和本次设计的样式。创建主题与安装组件是两个独立操作，最后通过 **Included components** 关联起来。“测试主题”只是一个用于预览的普通主题，不是另建一套论坛。
 
+## 已安装 0.3.0 时怎样更新
+
+打开现有 Olares Community 组件，确认只关联 Olares Community Preview，点击 **Check for updates**，出现新版本后点击 **Update**。无需重复安装或删除旧组件。在测试父主题中关闭 **Enable welcome banner**，将 **Search experience** 设为 **Search field in site header**，再点 **Preview**。保留非默认、用户不可选状态。普通站点公告和管理员预览提示保持原生行为。
+
+桌面顶栏链接使用 `header_links`，站外资源使用 `resource_links`，轮播继续使用 `featured_items`。若父主题已带相同外链，请隐藏重复项。侧栏的 More forum links 会展开原生菜单。桌面快捷分类对应 Olares 的公告、求助和社区分享，分类 ID 分别为 6、5、10。
+
 ## 1. 使用个人 GitHub 仓库
 
 源码仓库：[fnalways/olares-discourse-theme](https://github.com/fnalways/olares-discourse-theme)。使用个人账号即可，不需要团队仓库。
@@ -54,7 +60,7 @@
 
 ## 5. 预览时核对原生论坛配置
 
-- **首页**：Featured 显示于论坛根路径和未筛选的 `/latest`。预览时先查看 Latest 页面；站点默认首页会影响所有访客，本次不修改。以后正式启用时再决定是否让 Latest 成为默认入口。分类、标签、帖子详情和带筛选条件的列表不显示 Featured。
+- **首页**：Featured 只在未筛选的论坛根路径显示。Discussions 进入 `/latest`，保留筛选、草稿与发帖工具。预览时先查看论坛根路径；站点默认首页会影响所有访客，本次不修改。以后正式启用时再决定是否让 Latest 成为默认入口。分类、标签、帖子详情和带筛选条件的列表不显示 Featured。
 - **子路径**：支持 Olares 的 `/forum/` 部署。关联话题可填 `/t/slug/123`，组件会补上论坛挂载路径；已经带 `/forum/` 的路径不会重复添加。目标内容和外部图片建议填写完整 HTTPS 地址。
 - **置顶**：继续在帖子管理菜单中设置全站置顶或分类置顶。组件只显示当前访问者真实的置顶状态，不把 Featured 当作置顶。Discourse 的自动取消个人置顶、已读和手动取消规则仍生效。
 - **子分类**：预览沿用现有父分类、子分类、颜色和显示设置；这些属于全站内容配置，本次不为测试而修改。双色方块自动读取父子分类颜色，不需要维护额外的颜色表。
@@ -72,6 +78,6 @@
 
 ## 备选：用本地安装包代替 Git 安装
 
-如果暂时不使用 Git 安装，第 2 步可改为 **Install → From your device**，上传 `olares-community-0.3.0.tar.gz`。安装完成后，照常执行第 3 步关联测试主题并 Preview。
+如果暂时不使用 Git 安装，第 2 步可改为 **Install → From your device**，上传 `olares-community-0.4.0.tar.gz`。安装完成后，照常执行第 3 步关联测试主题并 Preview。
 
 不要上传源码 ZIP 或原型 HTML。长期更新使用 Git 安装更方便；从上传安装切换到另一个 Git 安装实例前，先备份已编辑的内容，迁移说明见 [GitHub 维护指南](GITHUB.zh-CN.md)。

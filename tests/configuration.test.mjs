@@ -23,8 +23,8 @@ test("forum links work at root and /forum without duplicating prefixes", () => {
 });
 
 test("Featured stays off category, tag, topic, filtered and admin views", () => {
-  for (const url of ["/", "/latest", "/forum/", "/forum/latest?preview_theme_id=7", "/forum/?utm_source=email"]) assert.equal(isHomeUrl(url, "/forum"), true, url);
-  for (const url of ["", "/admin", "/forum/categories", "/forum/c/help/5", "/forum/t/a/1", "/forum/tag/ai", "/latest?page=2", "/latest?f=tracked", "/latest?order=views", "/latest?tags[]=ai", "/latest?q=ai", "/latest?subset=topics", "/forumish/latest"]) assert.equal(isHomeUrl(url, "/forum"), false, url);
+  for (const url of ["/", "/forum/", "/forum/?preview_theme_id=15", "/forum/?utm_source=email"]) assert.equal(isHomeUrl(url, "/forum"), true, url);
+  for (const url of ["", "/latest", "/forum/latest?preview_theme_id=15", "/admin", "/forum/categories", "/forum/c/help/5", "/forum/t/a/1", "/forum/tag/ai", "/latest?page=2", "/latest?f=tracked", "/latest?order=views", "/latest?tags[]=ai", "/latest?q=ai", "/latest?subset=topics", "/forumish/latest"]) assert.equal(isHomeUrl(url, "/forum"), false, url);
 });
 
 test("YouTube links derive video identity without accepting lookalike domains", () => {
