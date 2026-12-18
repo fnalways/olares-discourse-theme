@@ -34,6 +34,32 @@ export function isHomeUrl(currentUrl, base = "") {
   return path === "/" && !filters.some(key => url.searchParams.has(key));
 }
 
+// Keep the community menu identical in the sidebar and the mobile drawer.
+// Discourse still authorizes every destination and owns its account panels.
+export function forumNavigation(currentUrl, base, user, taggingEnabled) {
+  const mount = basePath(base);
+  const current = (currentUrl || "").split(/[?#]/)[0].replace(/\/+$/, "");
+  const path = mount && current.startsWith(mount + "/") ? current.slice(mount.length) : current;
+  const links = [
+    ["overview", "/", isHomeUrl(currentUrl, base)],
+    ["discussions", "/latest", /^\/(latest|new|hot|unread|top)$/.test(path)],
+    ["categories", "/categories", path === "/categories"],
+    ["announcements", "/c/updates-releases/6", path.startsWith("/c/updates-releases/")],
+    ["help", "/c/feedback-support/5", path.startsWith("/c/feedback-support/")],
+    ["showcase", "/c/show-and-tell/10", path.startsWith("/c/show-and-tell/")],
+  ];
+  if (taggingEnabled) {
+    links.push(["tags", "/tags", /^\/tags?(?:\/|$)/.test(path)]);
+  }
+  if (user?.can_send_private_messages && user.username) {
+    links.push(["messages", `/u/${encodeURIComponent(user.username)}/messages`]);
+  }
+  if (user?.staff) {
+    links.push(["admin", "/admin"]);
+  }
+  return links;
+}
+
 export function youtubeId(value) {
   try {
     const url = new URL(value);

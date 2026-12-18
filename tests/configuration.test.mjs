@@ -3,7 +3,7 @@ import test from "node:test";
 import fs from "node:fs";
 import YAML from "yaml";
 import Handlebars from "handlebars";
-import { safeUrl, forumUrl, isHomeUrl, youtubeId, cleanFeatured, cleanLinks, uniquePeople } from "../javascripts/discourse/lib/olares-community.js";
+import { safeUrl, forumUrl, isHomeUrl, forumNavigation, youtubeId, cleanFeatured, cleanLinks, uniquePeople } from "../javascripts/discourse/lib/olares-community.js";
 
 const config = YAML.parse(fs.readFileSync(new URL("../settings.yml", import.meta.url), "utf8"));
 const cardSource = fs.readFileSync(new URL("../javascripts/discourse/components/olares-featured-card.gjs", import.meta.url), "utf8");
@@ -87,4 +87,44 @@ test("bundled defaults are published destinations, editable and mount-aware", ()
   assert.ok(!config.featured_items.schema.properties.cover_image.required);
   assert.equal(cleanLinks(config.resource_links.default).length, 6);
   assert.deepEqual(cleanLinks([{ title: "Hidden", url: "https://example.org", hidden: true }]), []);
+});
+
+test("shared forum menu has unique destinations and a single active link", () => {
+  for (const [url, id] of [
+    ["/forum/?preview_theme_id=15", "overview"],
+    ["/latest", "discussions"],
+    ["/forum/tag/gpu/29/l/latest", "tags"],
+    ["/forum/tags/", "tags"],
+    ["/forum/c/feedback-support/5/l/latest", "help"],
+  ]) {
+    const links = forumNavigation(url, "/forum/", null, true);
+    assert.deepEqual(links.map(([key]) => key), [
+      "overview", "discussions", "categories", "announcements", "help", "showcase", "tags"
+    ]);
+    assert.equal(new Set(links.map(([, path]) => path)).size, links.length);
+    assert.deepEqual(links.filter(([, , active]) => active).map(([key]) => key), [id]);
+  }
+});
+
+test("show only the current user's permitted account destinations", () => {
+  const destinations = user => Object.fromEntries(forumNavigation("/", "/", user, false));
+  const guest = destinations(null);
+  assert.ok(!guest.tags && !guest.admin && !guest.messages);
+  const member = { username: "alice", can_send_private_messages: true };
+  assert.equal(destinations(member).messages, "/u/alice/messages");
+  assert.ok(!destinations(member).admin);
+  assert.ok(!destinations({ username: "bob", can_send_private_messages: false }).messages);
+  assert.equal(destinations({ staff: true }).admin, "/admin");
+  assert.equal(destinations({ ...member, staff: true }).messages, "/u/alice/messages");
+});
+
+test("both locales label every sidebar destination and links respect the mount", () => {
+  const links = forumNavigation("/", "/", { username: "alice", staff: true, can_send_private_messages: true }, true);
+  for (const locale of ["en", "zh_CN"]) {
+    const translations = YAML.parse(fs.readFileSync(new URL(`../locales/${locale}.yml`, import.meta.url), "utf8"));
+    for (const [key, path] of links) {
+      assert.ok(translations[locale].navigation[key], key);
+      assert.equal(forumUrl(path, "/forum/"), "/forum" + path);
+    }
+  }
 });

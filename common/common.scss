@@ -249,28 +249,27 @@
     .d-header .login-button, .navigation-controls .btn-primary, #topic-footer-buttons .btn-primary:has(.d-icon-reply) { background: var(--primary); color: var(--secondary); border-radius: 6px; }
     .d-header .login-button .d-icon, .navigation-controls .btn-primary .d-icon, #topic-footer-buttons .btn-primary .d-icon-reply { color: inherit; }
     .nav-pills > li > a.active { color: var(--oc-accent); border-bottom-color: currentColor; }
-    :is(#d-sidebar, .sidebar-hamburger-dropdown):has(.oc-sidebar[data-expanded="no"]) .sidebar-sections,
-    :is(#d-sidebar, .sidebar-hamburger-dropdown):has(.oc-sidebar) [data-section-name="olares-resources"] { display: none; }
+    // Hide only the native menu paired with a rendered community menu.
+    // The admin, account, review and chat panels keep their own navigation.
+    :is(#d-sidebar, .sidebar-hamburger-dropdown) > .oc-sidebar ~ .sidebar-sections { display: none; }
     .oc-sidebar {
       display: flex; flex-direction: column; gap: 4px; padding: 32px 8px 16px; flex: none;
-      a, button {
+      a {
         display: flex; align-items: center; gap: 11px; min-height: 40px; padding: 0 12px;
         color: var(--oc-soft); border: none; background: none; border-radius: 5px;
         font: inherit; font-size: var(--oc-nav-size); cursor: pointer; text-align: start; overflow-wrap: anywhere;
       }
-      a:hover, button:hover { color: var(--primary); background: var(--primary-very-low); }
+      a:hover { color: var(--primary); background: var(--primary-very-low); }
       a[aria-current="page"] { background: var(--oc-highlight); color: var(--oc-accent); font-weight: 500; }
-      a:focus-visible, button:focus-visible { outline: 2px solid var(--tertiary); }
+      a:focus-visible { outline: 2px solid var(--tertiary); }
       svg { width: 16px; height: 16px; flex: none; stroke: currentColor; stroke-width: 1.45; fill: none; stroke-linejoin: round; stroke-linecap: round; }
       .oc-outward { margin-inline-start: auto; width: 11px; height: 11px; }
       h2 { font-size: 0.875rem; font-weight: 500; margin: 20px 12px 6px; color: var(--oc-soft); }
-      button { margin-top: 10px; font-size: 0.875rem; }
-      button[aria-expanded="true"] svg { transform: rotate(180deg); }
     }
     .sidebar-hamburger-dropdown .oc-sidebar {
       padding: 4px 0 12px;
       gap: 2px;
-      a, button { font-size: 1rem; min-height: 44px; }
+      a { font-size: 1rem; min-height: 44px; }
       svg { width: 18px; height: 18px; }
       h2 { margin-top: 16px; }
     }
@@ -300,7 +299,6 @@
       #main-outlet-wrapper.wrap { max-width: 1500px; column-gap: 36px; }
       #main-outlet { min-width: 0; }
       .sidebar-wrapper #d-sidebar:has(.oc-sidebar) { border: 0; overflow-y: auto; scrollbar-width: thin; }
-      #d-sidebar:has(.oc-sidebar) .sidebar-sections { flex: none; overflow: visible; padding-block: 10px 20px; }
       #d-sidebar:has(.oc-sidebar) .sidebar-footer-wrapper { margin-top: auto; }
       .topic-list .topic-list-item td { vertical-align: middle; }
       .topic-list .topic-list-item .activity, .topic-list th.activity { width: 90px; text-align: end; }
