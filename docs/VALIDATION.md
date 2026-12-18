@@ -1,120 +1,63 @@
 # GitHub 内容预览版验证
 
-v0.8.0 使用 GitHub 公开数据，不依赖服务器插件。当前本地检查通过：29 项行为测试、13 个 JS/GJS 文件解析、16 种 SCSS 组合、双语设置与安装包校验。内容仓库有 6 项校验测试，发布前检查所有卡片和图片。
+## 版本与隔离
 
-原卡片组件 `olares-featured-card.gjs` 和 `common/common.scss` 与 v0.7.0 完全一致。原线上主题 main 未更改。
+- 主题组件 v0.8.0，分支 `codex/github-featured`。
+- 组件代码验证基准：`cd68a24b213396c42acabfb1e24a325c921c5276`。
+- 内容仓库代码：`706c9e8e8adc1fd6b4db796ba50d94607532a52c`。
+- 线上主题 `main` 保持 `1b7da20bc61745f6cb861ebc7923773ce23fc262`。
+- 目标 Discourse：`2026.9.0-latest`，核心提交 `9e41a3e35c678fa9fda734245396cf5a94d921b4`。
 
-真实 Discourse 浏览器验证由本分支的 `Discourse browser preview` 工作流执行，使用隔离的 CI 数据库和 Discourse 2026.9.0-latest。不会访问或修改生产论坛。实际结果将在工作流完成后记录。
+本次没有访问生产后台、安装插件、安装组件、关联线上主题或修改默认主题。只有 GitHub 内容预览数据在公开发布。
 
-以下是历史版本的验证与验收参考，不代表本次新增数据源已在生产论坛验证。
+## 已通过
 
----
+[组件检查](https://github.com/fnalways/olares-discourse-theme/actions/runs/50244967977)：
 
-# 验证记录与兼容性
+- 29 项行为测试，包括远程数据读取、仅显示已发布卡片、排序、可选讨论、HTTPS 链接、`/forum/` 路径、错误响应与空列表。
+- 请求明确不携带论坛 cookie、CSRF、GitHub 写入凭据或页面 referrer。
+- 13 个 JS/GJS 文件解析与相对引用检查。
+- 16 种样式设置组合编译、双语设置校验、安装包生成。
 
-## 0.5.0 个人中心与点击统计
+[内容检查与自动发布](https://github.com/fnalways/olares-community-content/actions/runs/50244042104)：
 
-运行 `npm run verify`，按[点击统计说明](CLICKS.zh-CN.md)区分本地模拟与真实收数验证。检查个人资料、偏好设置的侧栏和原生账号选项卡。核对私信文件夹和管理后台保留原生功能。
+- 6 项测试覆盖字段类型、链接、图片文件、缺失字段、YAML 重复字段、下架过滤和排序。
+- Actions 成功将内容版本 `706c9e8` 发布到 `preview-data`，自动生成提交 `46b1564e396e0e766a25fb4cc4a674f191985ad7`。
+- 实际 JSON 地址返回 HTTP 200，支持跨域读取；三张预览封面均返回 HTTP 200。
+- 使用组件自身的读取函数从 GitHub 读取，确认一张卡片带讨论入口、两张不带，`/forum/` 路径正确。
 
-## 0.4.8 统一侧栏
+## 原样式
 
-在桌面和手机的首页、分类页和帖子页检查侧栏。主导航和 Explore Olares 各显示一次，不出现展开按钮和第二套 Topics、分类或标签列表。点击 Tags 可进入标签目录，手机菜单随之关闭。
+`javascripts/discourse/components/olares-featured-card.gjs` 和 `common/common.scss` 与原插件预览分支 v0.7.0 完全相同。本次只改数据读取，不改变卡片、16:9 封面、视频提示、手动轮播、小头像或分类样式。
 
-访客看不到 Messages 和 Admin。核对有私信权限的账号指向自己的收件箱，管理员及版主可访问 Admin。进入后台和个人消息页面时，检查原生菜单仍可用。
+原组件已经存在的统计设置保留，本次没有新增统计接入。没有新增 footer。
 
-## 0.4.7 手机导航和多标签话题
+## 真实浏览器验证
 
-在手机首页、分类页和帖子详情页打开菜单，确认出现 Overview、Discussions 和 Explore Olares。展开 More forum links 后应能访问原生分类和标签，资源链接不重复。进入 Discussions 后菜单应收起。后台和个人资料页沿用原生菜单。
+隔离测试运行：[Discourse browser preview](https://github.com/fnalways/olares-discourse-theme/actions/runs/50244967923)。
 
-以话题 121 为例，核对五个标签的链接和换行。标签应与头像、分类、日期分行。再检查一个和两个标签的话题，确认标签间有空隙，320px 窄屏下文字没有相互遮挡。
+全部 3 项浏览器测试通过：
 
-## 0.4.6 移动端与导航
+- 无服务器插件时，真实 Discourse 主题从 GitHub 读取三张卡片，封面完成加载，16:9 比例正确，可选讨论入口按内容显示；桌面和手机截图已检查。
+- `settings` 模式继续显示原后台卡片，不受 GitHub 地址影响。
+- GitHub 数据请求失败时，管理员得到提示，不恢复已下架或旧设置卡片。
 
-使用公开帖子和组件默认设置在本地模拟手机。检查首页、Get Help 和帖子底部推荐，确认窄屏下的置顶摘要能换行，回复数与活动日期分开。用箭头切换三张 Featured 卡片。手机菜单在默认字号下为 16px，链接高度至少 44px。桌面侧栏链接约 15px，分组标题约 14px。
+浏览器使用核心提供的 `allow_network` 测试选项，只放行 `raw.githubusercontent.com`，真实验证跨域数据和图片加载。工作流使用临时数据库和浏览器，不连接生产论坛。
 
-安装后以管理员账号预览同一测试主题，检查实际 Featured 设置和导航。移动端还需在真机上复核触控滑动和登录后的操作。
+### 实际截图
 
-## 0.4.5 帖子底部推荐话题
+截图来自全新测试论坛，因此带有 Discourse 默认标志、欢迎区和管理员设置提示；这些不是本次新增的主题内容。重点检查 Featured 卡片、封面和可选入口。生产论坛原有的父主题设置不会被修改。
 
-打开有推荐内容的帖子，对比底部 New & Unread Topics 和 Discussions 中的标题、分类标签、回复数和最近活动。默认桌面字号下，单行标题约 18.4px，分类约 14px，单元格上下各留 12px。长标题和标签换行时允许自然增高。确认正文和回复区未受影响。
+![桌面 Featured](screenshots/featured-github-desktop.png)
 
-## 0.4.4 分类与子分类话题行
+[手机 Featured 截图](screenshots/featured-github-mobile.png)
 
-从 Discussions 进入 Get Help，再打开 Configuration。对比同一话题在各页的标题字号和单元格内边距，检查分类筛选、头像和最近活动列。子分类内没有分类标签的单行话题可以自然变矮。
+## 使用边界
 
-## 0.4.3 首页和 Discussions 话题行
+- 新数据源需要在独立预览组件上手动选择 `github` 并填写数据地址；默认仍为 `settings`。
+- 公开数据预览不是私密草稿功能。源文件、封面、Git 历史均公开。
+- GitHub 校验能检查讨论链接格式，不能检查话题是否存在或已变为私密。运营应只关联公开话题，并在权限变化时清空链接。
+- 发布与缓存有延迟，已打开的论坛页面需要刷新。请求失败时不回退旧卡片。
+- CI 验证不覆盖生产论坛中其他组件、代理、自定义 CSP 和实际后台配置。正式切换前需通过 Discourse Preview 查看。
 
-对照原版首页与 Latest，检查两页的单行标题、分类、标签和回复数。在默认桌面字号下，原版标题约 18.4px，分类约 14px，单元格上下各留 12px，普通话题行约 71px。以上是对照值，实际排版跟随父主题与用户字号设置。长标题与置顶摘要可自然换行。
-
-确认首页置顶标题与普通标题同尺寸，分类位于标题下方。首条最新话题上方为分组标题额外留白。检查参与者头像、最近回复人、双色分类标记和批量选择。从 0.4.4 开始，分类页与此处采用相同的排版。
-
-## 0.4.2 帖子详情回归检查
-
-以同一篇帖子、相同的用户字号设置对比原版与预览。检查标题、正文、正文小标题和操作栏是否沿用父主题的字号与间距。分别从列表进入帖子和直接刷新帖子，确认页面顶部留白随页面切换。
-
-## 0.4.1 间距回归检查
-
-桌面预览时，以单行标题加一行分类的普通话题为基准。普通行目标约 60 至 65px，首页单行置顶约 50px。首条普通话题上方需留出分组标题的空间。长标题、标签换行、置顶摘要和移动端布局按内容增高，不设固定行高。
-
-检查首页、完整讨论列表、分类下的话题、帖子下方的推荐列表。确认最近活动链接能容纳时间和用户名，头像、双色分类方块和原生回复操作仍可用。检查分类目录与单篇帖子时，确认分类介绍和帖子正文没有被截断。
-
-## 0.4.0 桌面预览记录（2026-12-17）
-
-已通过 Discourse 后台将已有的 Git 组件从 0.3.0 更新至 0.4.0。更新时只关联一个非默认、用户不可选的测试主题。桌面 Chrome 管理员预览已检查以下行为。
-
-- 首页出现顶栏搜索、Docs、官网链接、三张 Featured 卡片和一个发帖入口。置顶摘要收起，参与者和最近回复人可见。
-- More forum links 能展开并收起原生导航。Discussions 打开完整 Latest 列表，显示筛选、发帖和草稿入口。
-- Get help 显示子分类筛选和 Installation、Configuration、Apps。切回 Overview 后仅显示一组 Featured。
-- 已确认 Header links 后台编辑项存在。没有修改已有 Featured 内容、正式主题、全站设置或置顶数据。
-
-首页与原型中的话题数量会因个人置顶状态、权限和实时活动而变化。预览提示由 Discourse 控制。桌面检查未覆盖手机、访客、普通成员、上传保存和深色模式。
-
-## 本地自动检查
-
-`npm run verify` 包括：
-
-- 12 项行为测试：导航去重与选中状态、账号权限、导航翻译与链接、不安全链接过滤、`/forum` 路径、首页范围、YouTube 地址识别、后台内容规范化、排序和隐藏、封面回退、可选讨论链接、参与者去重、初始设置结构。部分相关行为在同一项测试内验证。
-- 11 个 JavaScript/GJS 源文件的语法解析和相对引用检查。
-- 16 种样式开关组合的 SCSS 编译，并确认禁用组件时不输出其样式。
-- 中英文设置说明、对象字段标签、元数据与字体资源检查。
-- 不含静态原型链接、额外 footer 插入点、自动轮播定时器、嵌入播放器或新增统计代码的源文件检查。
-- 安装包文件结构检查和 SHA-256 校验值生成。
-
-卡片条件渲染测试使用模板的 Handlebars 兼容子集，不是实际 Glimmer 应用测试。GJS 解析不验证所有 Discourse 运行时接口，不能证明原生表单持久化或权限场景已通过。
-
-## 兼容性依据
-
-公开论坛观察到的版本为 `2026.9.0-latest`。对照的 Discourse 源码提交为 `9e41a3e35c678fa9fda734245396cf5a94d921b4`，其中 [lib/version.rb](https://github.com/discourse/discourse/blob/9e41a3e35c678fa9fda734245396cf5a94d921b4/lib/version.rb) 声明该版本。最低版本声明匹配此版本，不代表已验证所有后续版本。
-
-| 使用点 | 对照依据 |
-|---|---|
-| Featured 后台编辑器 | [原生 objects 设置文档](https://meta.discourse.org/t/objects-type-for-theme-settings/305009)，字段使用 string、upload、integer、boolean |
-| 图片上传与移除 | [原生 upload 字段](https://github.com/discourse/discourse/blob/9e41a3e35c678fa9fda734245396cf5a94d921b4/frontend/discourse/admin/components/schema-setting/types/upload.gjs) |
-| 首页插入位置 | [discovery/layout.gjs](https://github.com/discourse/discourse/blob/9e41a3e35c678fa9fda734245396cf5a94d921b4/frontend/discourse/app/components/discovery/layout.gjs)，`discovery-list-controls-above` |
-| 手机参与者列表 | [topic-list/item.gjs](https://github.com/discourse/discourse/blob/9e41a3e35c678fa9fda734245396cf5a94d921b4/frontend/discourse/app/components/topic-list/item.gjs)，原生头像包装插入点与标题后插入点 |
-| 分类颜色 | [d-category-link.js](https://github.com/discourse/discourse/blob/9e41a3e35c678fa9fda734245396cf5a94d921b4/frontend/discourse/app/ui-kit/helpers/d-category-link.js)，原生父子分类 CSS 变量 |
-| 插入 API | [官方 outlet 教程](https://meta.discourse.org/t/theme-developer-tutorial-4-using-outlets-to-insert-and-replace-content/357799) |
-
-组件读取 Discourse 已提供的列表数据，不额外请求私人话题或绕过权限。没有重写整个帖子列表，也不会创建或修改帖子、分类、用户数据。
-
-## 安装后的验收清单
-
-以下是其余待验收项目。
-
-- [ ] 另行检查本地文件导入路径及控制台中的运行提示。
-- [ ] 打开 `featured_items`，新增、保存、重新打开，确认标题和所有字段持久化。
-- [ ] 上传、替换、删除封面，确认保存后图片正确；删除上传图后的外部图片回退符合说明。
-- [ ] 有关联话题时显示讨论入口；清空后完全隐藏该入口。封面和标题始终打开目标内容。
-- [ ] 顺序 5、10、20 排列正确；隐藏、恢复、删除正常；所有条目隐藏后没有空 Featured 区块。
-- [ ] 继续检查标签、搜索、帖子详情和筛选列表不显示 Featured，重复切换不累积事件。
-- [ ] `/forum/` 上传图片和 `/t/...` 关联链接正确，外部 HTTPS 链接不被添加论坛前缀。
-- [ ] 1440px、1024px、390px、320px 宽度布局合理；桌面与手机切换可操作；键盘焦点可见；没有自动切换。
-- [ ] 置顶文字与当前用户的真实置顶状态一致，阅读/取消置顶行为仍正常。
-- [ ] 父子分类呈现一个双色方块，锁定分类仍保留权限提示，分类筛选可用。
-- [ ] 24px 头像无重复单独作者列；手机私信和管理员批量选择仍正常。
-- [ ] 管理员、普通成员、访客分别检查可见列表、发帖/登录、回复和权限，Featured 仅填公开内容。
-- [ ] 页面详情、长标题、图片加载失败、无图片、长侧栏名称、深色配色及浏览器缩放没有严重可用性问题。
-- [ ] 其他主题组件没有重复导航或欢迎横幅；没有新增 footer、播放器或额外统计脚本。
-- [ ] 关闭组件或解除关联后恢复原主题，没有留下重复内容。
-
-完成后记录 Discourse 完整版本、父主题、配色、浏览器、测试身份、日期和实际结果，再决定是否启用正式主题。
+[安装与预览](INSTALL.zh-CN.md) / [运营维护](https://github.com/fnalways/olares-community-content/blob/main/docs/OPERATIONS.zh-CN.md)
