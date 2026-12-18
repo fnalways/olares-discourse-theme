@@ -98,7 +98,9 @@ jobs:
           bin/rails zeitwerk:check
           bin/rails runner 'puts({ vips: GlobalSetting.enable_vips_image_processing, avatar_version: LetterAvatar.version }.inspect); identity = LetterAvatar::Identity.from_username("preview"); LetterAvatar.generate_fullsize(identity); source = LetterAvatar.fullsize_path(identity); target = LetterAvatar.cached_path(identity, 48); OptimizedImage.resize(source, target, 48, 48, raise_on_error: true); abort "Image preflight failed" unless File.exist?(target)' 
       - name: Install isolated system spec
-        run: cp tmp/olares-featured-theme/tests/discourse/featured_spec.rb spec/system/olares_github_featured_spec.rb
+        run: |
+          cp tmp/olares-featured-theme/tests/discourse/featured_spec.rb spec/system/olares_github_featured_spec.rb
+          curl --fail --location --silent --show-error https://raw.githubusercontent.com/fnalways/olares-community-content/preview-data/featured.json -o tmp/featured-feed.json
       - name: Install Chromium
         if: ${{ !cancelled() && steps.database.conclusion == 'success' }}
         run: |

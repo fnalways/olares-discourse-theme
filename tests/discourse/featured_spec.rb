@@ -1,6 +1,5 @@
 # frozen_string_literal: true
 require "rails_helper"
-require "net/http"
 
 describe "GitHub Featured theme", type: :system do
   fab!(:admin)
@@ -17,7 +16,7 @@ describe "GitHub Featured theme", type: :system do
   end
 
   it "renders the public GitHub feed without a server plugin, with optional discussion and original card layout" do
-    data = JSON.parse(Net::HTTP.get(URI(feed_url)))
+    data = JSON.parse(File.read(Rails.root.join("tmp/featured-feed.json")))
     cards = data.fetch("cards")
     expect(cards.length).to be > 0
     install_component(source: "github")
