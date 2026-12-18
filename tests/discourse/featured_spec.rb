@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 require "rails_helper"
 
-describe "GitHub Featured theme", type: :system do
+describe "GitHub Featured theme", type: :system, allow_network: ["raw.githubusercontent.com"] do
   fab!(:admin)
   let(:feed_url) { "https://raw.githubusercontent.com/fnalways/olares-community-content/preview-data/featured.json" }
 
