@@ -21,7 +21,7 @@
 
 已在无预览参数的首页确认登录用户和未登录访客均能看到三张卡片，三张封面加载成功；仅视频卡片有可选讨论入口。正式内容的首次发布检查通过：[发布记录](https://github.com/fnalways/olares-community-content/actions/runs/50248864344)。
 
-流程演示：只修改 `content/live/lares-guide.yml` 的 `title`，从 `Get started with Lares` 改成 `Lares: getting started guide`，提交 `576cf2065807a8581897b646ec4e0175c0ee97b2`，其链接、封面、排序和空白关联讨论均保持原样。[自动发布通过](https://github.com/fnalways/olares-community-content/actions/runs/50249322020)，正式 JSON 已更新。
+流程演示：只修改 `content/live/lares-guide.yml` 的 `title`，从 `Get started with Lares` 改成 `Lares: getting started guide`，提交 `576cf2065807a8581897b646ec4e0175c0ee97b2`，其链接、封面、排序和空白关联讨论均保持原样。[自动发布通过](https://github.com/fnalways/olares-community-content/actions/runs/50249322020)，正式 JSON 已更新。等待缓存后，在无预览参数的正式首页，已登录与未登录浏览器均确认新标题显示，完整流程验证通过；此次内容修改没有再次更新组件。
 
 ## 以后你和运营只做这些
 
