@@ -19,7 +19,6 @@ export default class OlaresFeatured extends Component {
   @tracked overflow = false;
   @tracked atStart = true;
   @tracked atEnd = false;
-  @tracked position = 1;
   rail = null;
 
   constructor() {
@@ -53,7 +52,6 @@ export default class OlaresFeatured extends Component {
   get discussionLabel() { return settings.discussion_label; }
   get previousLabel() { return i18n(themePrefix("featured.previous")); }
   get nextLabel() { return i18n(themePrefix("featured.next")); }
-  get positionLabel() { return i18n(themePrefix("featured.position"), { current: this.position, total: this.items.length }); }
 
   observeRail = modifier(element => {
     this.rail = element;
@@ -79,9 +77,6 @@ export default class OlaresFeatured extends Component {
     this.overflow = max > 2;
     this.atStart = offset < 2;
     this.atEnd = offset >= max - 2;
-    const cards = [...rail.children];
-    const step = cards.length > 1 ? Math.abs(cards[1].offsetLeft - cards[0].offsetLeft) : rail.clientWidth;
-    this.position = Math.min(cards.length, Math.max(1, Math.round(offset / Math.max(step, 1)) + 1));
   }
   move(delta) {
     const rail = this.rail;
@@ -114,7 +109,6 @@ export default class OlaresFeatured extends Component {
           <h2>{{this.heading}}</h2>
           {{#if this.overflow}}
             <div class="oc-featured-controls" {{on "keydown" this.keydown}}>
-              <span class="oc-featured-position" aria-live="polite" aria-atomic="true">{{this.positionLabel}}</span>
               <button type="button" class="oc-rail-button" aria-label={{this.previousLabel}} aria-disabled={{this.atStart}} {{on "click" this.previous}}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m6-6-6 6 6 6" /></svg></button>
               <button type="button" class="oc-rail-button" aria-label={{this.nextLabel}} aria-disabled={{this.atEnd}} {{on "click" this.next}}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6" /></svg></button>
             </div>

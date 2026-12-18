@@ -1,6 +1,6 @@
 # Olares Community
 
-**v0.8.0 GitHub 内容版。** 这是 Discourse 主题组件，不是服务器插件。安装一次后，运营通过 GitHub 内容仓库维护 Featured，不需要 Discourse admin、服务器权限或发帖。
+**v0.8.1 GitHub 内容版。** 这是 Discourse 主题组件，不是服务器插件。安装一次后，运营通过 GitHub 内容仓库维护 Featured，不需要 Discourse admin、服务器权限或发帖。
 
 组件代码位于 `codex/github-featured` 分支。正式接入使用已经验证的同一份代码，主题仓库 `main` 保留旧版。
 
@@ -41,6 +41,6 @@ npm ci --ignore-scripts --no-audit --no-fund
 npm run verify
 ```
 
-输出 `dist/olares-community-0.8.0.tar.gz`、完整源码 ZIP 和校验值。目标 Discourse 版本为 `2026.9.0-latest`。
+输出 `dist/olares-community-0.8.1.tar.gz`、完整源码 ZIP 和校验值。目标 Discourse 版本为 `2026.9.0-latest`。
 
 [侧栏配置](docs/SIDEBAR.zh-CN.md)、[字体来源](docs/ASSETS.md) 沿用原组件。
