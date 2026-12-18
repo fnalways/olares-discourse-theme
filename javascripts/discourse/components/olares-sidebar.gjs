@@ -2,7 +2,7 @@ import Component from "@glimmer/component";
 import { service } from "@ember/service";
 import getURL from "discourse/lib/get-url";
 import { i18n } from "discourse-i18n";
-import { cleanLinks, forumNavigation } from "../lib/olares-community";
+import { sidebarGroups } from "../lib/olares-community";
 
 const icons = {
   overview: "M3 10 12 3l9 7v11H3z M9 21v-8h6v8",
@@ -31,45 +31,38 @@ export default class OlaresSidebar extends Component {
     return this.sidebarState.showMainPanel &&
       !/\/(?:admin|my|u|review|chat)(?:\/|$)/.test(this.router.currentURL || "");
   }
-  get links() {
-    return forumNavigation(
-      this.router.currentURL, getURL("/"), this.currentUser, this.siteSettings.tagging_enabled
-    ).map(([id, path, active]) => ({
-      id, icon: icons[id], href: getURL(path),
-      label: i18n(themePrefix(`navigation.${id}`)),
-      current: active ? "page" : null
+  get groups() {
+    return sidebarGroups(settings, {
+      currentUrl: this.router.currentURL,
+      base: getURL("/"),
+      origin: window.location.origin,
+      user: this.currentUser,
+      taggingEnabled: this.siteSettings.tagging_enabled,
+    }).map(group => ({
+      heading: group.heading,
+      links: group.links.map(link => ({
+        ...link,
+        icon: Object.hasOwn(icons, link.icon) ? icons[link.icon] : icons.link,
+        label: link.translation ? i18n(themePrefix(`navigation.${link.translation}`)) : link.title,
+      })),
     }));
-  }
-  get heading() { return settings.resources_heading; }
-  get resources() {
-    if (!settings.show_resource_navigation) return [];
-    const paths = { os: "os", one: "one", market: "categories", benchmarks: "benchmarks", blog: "blog" };
-    return cleanLinks(settings.resource_links).map(link => {
-      const url = new URL(link.url, "https://www.olares.com");
-      const name = url.hostname === "github.com" ? "github" : paths[url.pathname.split("/")[1]];
-      return { ...link, icon: icons[name] || icons.link };
-    });
   }
 
   <template>
     {{#if this.visible}}
       <div class="oc-sidebar">
-        {{#each this.links as |link|}}
-          <a href={{link.href}} aria-current={{link.current}}>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d={{link.icon}}/></svg>
-            {{link.label}}
-          </a>
-        {{/each}}
-        {{#if this.resources.length}}
-          <h2>{{this.heading}}</h2>
-          {{#each this.resources as |link|}}
-            <a href={{link.url}}>
+        {{#each this.groups as |group|}}
+          {{#if group.heading}}<h2>{{group.heading}}</h2>{{/if}}
+          {{#each group.links as |link|}}
+            <a href={{link.href}} aria-current={{link.current}} target={{link.target}} rel={{link.rel}}>
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d={{link.icon}}/></svg>
-              {{link.title}}
-              <svg class="oc-outward" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5 M6 5h13v13"/></svg>
+              {{link.label}}
+              {{#if link.outward}}
+                <svg class="oc-outward" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5 M6 5h13v13"/></svg>
+              {{/if}}
             </a>
           {{/each}}
-        {{/if}}
+        {{/each}}
       </div>
     {{/if}}
   </template>

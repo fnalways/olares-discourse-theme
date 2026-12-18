@@ -3,7 +3,7 @@ import test from "node:test";
 import fs from "node:fs";
 import YAML from "yaml";
 import Handlebars from "handlebars";
-import { safeUrl, forumUrl, isHomeUrl, forumNavigation, youtubeId, cleanFeatured, cleanLinks, uniquePeople } from "../javascripts/discourse/lib/olares-community.js";
+import { safeUrl, forumUrl, isHomeUrl, sidebarGroups, youtubeId, cleanFeatured, cleanLinks, uniquePeople } from "../javascripts/discourse/lib/olares-community.js";
 
 const config = YAML.parse(fs.readFileSync(new URL("../settings.yml", import.meta.url), "utf8"));
 const cardSource = fs.readFileSync(new URL("../javascripts/discourse/components/olares-featured-card.gjs", import.meta.url), "utf8");
@@ -89,42 +89,108 @@ test("bundled defaults are published destinations, editable and mount-aware", ()
   assert.deepEqual(cleanLinks([{ title: "Hidden", url: "https://example.org", hidden: true }]), []);
 });
 
-test("shared forum menu has unique destinations and a single active link", () => {
-  for (const [url, id] of [
+const settings = Object.fromEntries(Object.entries(config).map(([k, v]) => [k, v.default]));
+const origin = "https://www.olares.com";
+const member = { username: "alice", can_send_private_messages: true };
+const staff = { ...member, staff: true };
+const sidebar = (overrides = {}, context = {}) => sidebarGroups({ ...settings, ...overrides }, {
+  currentUrl: "/", base: "/forum/", origin, taggingEnabled: true, ...context,
+});
+
+test("default groups preserve the original menu, automatic icons and active page", () => {
+  for (const [currentUrl, id] of [
     ["/forum/?preview_theme_id=15", "overview"],
     ["/latest", "discussions"],
     ["/forum/tag/gpu/29/l/latest", "tags"],
     ["/forum/tags/", "tags"],
     ["/forum/c/feedback-support/5/l/latest", "help"],
   ]) {
-    const links = forumNavigation(url, "/forum/", null, true);
-    assert.deepEqual(links.map(([key]) => key), [
+    const [main, resources] = sidebar({}, { currentUrl });
+    assert.equal(main.heading, "");
+    assert.deepEqual(main.links.map(l => l.translation), [
       "overview", "discussions", "categories", "announcements", "help", "showcase", "tags"
     ]);
-    assert.equal(new Set(links.map(([, path]) => path)).size, links.length);
-    assert.deepEqual(links.filter(([, , active]) => active).map(([key]) => key), [id]);
+    assert.equal(new Set(main.links.map(l => l.href)).size, main.links.length);
+    assert.deepEqual(main.links.filter(l => l.current).map(l => l.translation), [id]);
+    assert.equal(resources.heading, "Explore Olares");
+    assert.deepEqual(resources.links.map(l => l.icon), ["os", "one", "categories", "benchmarks", "blog", "github"]);
+    assert.ok(resources.links.every(l => l.outward && !l.target));
+    assert.ok(main.links.every(l => !l.outward && !l.target));
   }
 });
 
 test("show only the current user's permitted account destinations", () => {
-  const destinations = user => Object.fromEntries(forumNavigation("/", "/", user, false));
+  const destinations = user => Object.fromEntries(sidebar({}, { user, taggingEnabled: false, base: "/" })[0].links.map(l => [l.translation, l.href]));
   const guest = destinations(null);
   assert.ok(!guest.tags && !guest.admin && !guest.messages);
-  const member = { username: "alice", can_send_private_messages: true };
   assert.equal(destinations(member).messages, "/u/alice/messages");
   assert.ok(!destinations(member).admin);
   assert.ok(!destinations({ username: "bob", can_send_private_messages: false }).messages);
-  assert.equal(destinations({ staff: true }).admin, "/admin");
-  assert.equal(destinations({ ...member, staff: true }).messages, "/u/alice/messages");
+  assert.equal(destinations(staff).admin, "/admin");
+  assert.equal(destinations(staff).messages, "/u/alice/messages");
 });
 
-test("both locales label every sidebar destination and links respect the mount", () => {
-  const links = forumNavigation("/", "/", { username: "alice", staff: true, can_send_private_messages: true }, true);
+test("both locales label every default forum destination and links respect the mount", () => {
+  const links = sidebar({}, { user: staff })[0].links;
+  assert.equal(links.length, 9);
   for (const locale of ["en", "zh_CN"]) {
     const translations = YAML.parse(fs.readFileSync(new URL(`../locales/${locale}.yml`, import.meta.url), "utf8"));
-    for (const [key, path] of links) {
-      assert.ok(translations[locale].navigation[key], key);
-      assert.equal(forumUrl(path, "/forum/"), "/forum" + path);
+    for (const link of links) {
+      assert.ok(translations[locale].navigation[link.translation], link.title);
+      assert.ok(link.href.startsWith("/forum/"));
     }
+  }
+});
+
+test("both groups accept custom labels, order, icons, tab targets and visibility", () => {
+  for (const key of ["forum_links", "resource_links"]) {
+    const groups = sidebar({ resources_first: true, forum_heading: "Forum", resources_heading: "More", [key]: [
+      { title: "Hidden", url: "/hidden", hidden: true },
+      { title: "No order", url: "https://example.org/" },
+      { title: "Later", url: "https://example.org/news", position: 10 },
+      { title: "First", url: "/forum/latest", icon: "tags", position: 0, new_tab: true },
+      { title: "Tie", url: "https://example.org/guides", position: 10 },
+      { title: "Unsafe", url: "javascript:bad()" },
+    ] }, { currentUrl: "/forum/latest" });
+    assert.deepEqual(groups.map(g => g.heading), ["More", "Forum"]);
+    const links = groups[key === "forum_links" ? 1 : 0].links;
+    assert.deepEqual(links.map(l => l.title), ["First", "Later", "Tie", "No order"]);
+    assert.equal(links[0].icon, "tags");
+    assert.equal(links[0].translation, null);
+    assert.equal(links[0].href, "/forum/latest");
+    assert.equal(links[0].target, "_blank");
+    assert.equal(links[0].rel, "noopener noreferrer");
+    assert.equal(links[1].target, null);
+    assert.equal(groups.flatMap(g => g.links).filter(l => l.current).length, 1);
+  }
+});
+
+test("saved resource links without new fields retain website URLs, icons and order", () => {
+  const [resources] = sidebar({ forum_links: [], resource_links: [
+    { title: "Updates", url: "/blog/" }, { title: "Code", url: "https://github.com/beclab/Olares" },
+  ] });
+  assert.deepEqual(resources.links.map(l => [l.title, l.href, l.icon]), [
+    ["Updates", "/blog/", "blog"], ["Code", "https://github.com/beclab/Olares", "github"],
+  ]);
+  assert.deepEqual(sidebar({ forum_links: [], show_resource_navigation: false }), []);
+});
+
+test("renaming, reordering, using full URLs or changing icons never grants access", () => {
+  const forum_links = [
+    { title: "Control", icon: "link", url: origin + "/forum/admin/" },
+    { title: "Inbox", icon: "overview", url: "/forum/my/messages?x=1" },
+  ];
+  const resource_links = [{ title: "Manage", url: "/forum/admin/users" }];
+  assert.deepEqual(sidebar({ forum_links, resource_links }), []);
+  const [group] = sidebar({ forum_links, resource_links }, { user: member });
+  assert.deepEqual(group.links.map(l => l.href), ["/forum/u/alice/messages?x=1"]);
+  assert.equal(sidebar({ forum_links, resource_links }, { user: staff }).length, 2);
+});
+
+test("a custom tag link wins over the Tags index and custom category paths highlight", () => {
+  const forum_links = [...settings.forum_links, { title: "Hardware", url: "/tag/hardware" },
+    { title: "Guides", url: "/c/guides/21" }];
+  for (const [currentUrl, title] of [["/forum/tag/hardware", "Hardware"], ["/forum/c/guides/21/l/latest", "Guides"]]) {
+    assert.deepEqual(sidebar({ forum_links }, { currentUrl })[0].links.filter(l => l.current).map(l => l.title), [title]);
   }
 });

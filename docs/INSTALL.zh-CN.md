@@ -8,7 +8,7 @@
 
 打开现有 Olares Community 组件，确认只关联 Olares Community Preview，点击 **Check for updates**，出现新版本后点击 **Update**。无需重复安装或删除旧组件。在测试父主题中关闭 **Enable welcome banner**，将 **Search experience** 设为 **Search field in site header**，再点 **Preview**。保留非默认、用户不可选状态。普通站点公告和管理员预览提示保持原生行为。
 
-桌面顶栏链接使用 `header_links`，站外资源使用 `resource_links`，轮播继续使用 `featured_items`。若父主题已带相同外链，请隐藏重复项。桌面和手机共用侧栏。标签功能启用时显示 Tags。具有私信权限的用户可通过 Messages 打开自己的收件箱，管理员和版主可通过 Admin 进入后台。快捷分类对应 Olares 的公告、求助和社区分享，分类 ID 分别为 6、5、10。
+论坛主导航使用 `forum_links`，桌面顶栏链接使用 `header_links`，站外资源使用 `resource_links`，轮播继续使用 `featured_items`。若父主题已带相同外链，请隐藏重复项。桌面和手机共用侧栏。标签功能启用时显示 Tags。具有私信权限的用户可通过 Messages 打开自己的收件箱，管理员和版主可通过 Admin 进入后台。快捷分类对应 Olares 的公告、求助和社区分享，分类 ID 分别为 6、5、10。
 
 ## 1. 使用个人 GitHub 仓库
 
@@ -52,7 +52,7 @@
 
 1. 编辑 `featured_items`，确认三条初始示例仍是希望推荐的公开内容；替换或隐藏不需要的条目。
 2. 按 [Featured 指南](FEATURED.zh-CN.md) 上传封面、填写标题和目标链接。
-3. 编辑 `resource_links`，保留需要的官网、产品、App market、Benchmarks、Blog、GitHub 等链接。
+3. 按照[侧栏编辑指南](SIDEBAR.zh-CN.md)调整 `forum_links` 和 `resource_links`。
 4. 通用 Docs 入口保留在现有顶部导航中。本组件的默认侧栏不会再添加一个通用 Docs；具体指南仍可作为 Featured 内容。
 5. 如要修改首页标题、简介或按钮文字，直接编辑 `home_title`、`home_description`、`start_discussion_label`。
 
@@ -78,6 +78,6 @@
 
 ## 备选：用本地安装包代替 Git 安装
 
-如果暂时不使用 Git 安装，第 2 步可改为 **Install → From your device**，上传 `olares-community-0.4.8.tar.gz`。安装完成后，照常执行第 3 步关联测试主题并 Preview。
+如果暂时不使用 Git 安装，第 2 步可改为 **Install → From your device**，上传 `olares-community-0.4.9.tar.gz`。安装完成后，照常执行第 3 步关联测试主题并 Preview。
 
 不要上传源码 ZIP 或原型 HTML。长期更新使用 Git 安装更方便；从上传安装切换到另一个 Git 安装实例前，先备份已编辑的内容，迁移说明见 [GitHub 维护指南](GITHUB.zh-CN.md)。

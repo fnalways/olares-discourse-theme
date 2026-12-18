@@ -6,7 +6,8 @@ import OlaresHome from "../components/olares-home";
 import OlaresMobilePeople from "../components/olares-mobile-people";
 import OlaresMobileAvatar from "../components/olares-mobile-avatar";
 import OlaresPinnedLabel from "../components/olares-pinned-label";
-import { cleanLinks } from "../lib/olares-community";
+import getURL from "discourse/lib/get-url";
+import { sidebarGroups } from "../lib/olares-community";
 
 export default apiInitializer((api) => {
   if (!settings.enabled) return;
@@ -21,11 +22,20 @@ export default apiInitializer((api) => {
     api.renderInOutlet("topic-list-after-main-link", OlaresMobilePeople);
   }
   if (settings.show_pinned_label) api.renderInOutlet("topic-list-after-title", OlaresPinnedLabel);
-  if (settings.show_resource_navigation) {
+  if (!settings.refine_forum_styles && settings.show_resource_navigation) {
     api.addSidebarSection((BaseSection, BaseLink) => {
-      const links = cleanLinks(settings.resource_links).map(link => new (class extends BaseLink {
-        get name() { return `olares-resource-${link.key}`; }
-        get href() { return link.url; }
+      const [resources] = sidebarGroups({
+        show_resource_navigation: true,
+        resource_links: settings.resource_links,
+      }, {
+        base: getURL("/"),
+        origin: window.location.origin,
+        user: api.getCurrentUser(),
+        taggingEnabled: api.container.lookup("service:site-settings").tagging_enabled,
+      });
+      const links = (resources?.links || []).map((link, index) => new (class extends BaseLink {
+        get name() { return `olares-resource-${index}`; }
+        get href() { return link.href; }
         get title() { return link.title; }
         get text() { return link.title; }
         get prefixType() { return "icon"; }

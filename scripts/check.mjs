@@ -55,6 +55,10 @@ function validateDefault(key, row, props) {
     if (prop.required) assert.ok(row[field], `${key}.${field}: missing required value`);
     if (row[field] === undefined || row[field] === null) continue;
     const expected = prop.type === "integer" ? "number" : prop.type === "upload" ? "string" : prop.type;
+    if (prop.type === "enum") {
+      assert.ok(prop.choices.includes(row[field]), `${key}.${field}: invalid choice`);
+      continue;
+    }
     assert.equal(typeof row[field], expected, `${key}.${field}: invalid type`);
     if (prop.type === "integer") assert.ok(Number.isInteger(row[field]));
     if (prop.validations?.max_length) assert.ok(row[field].length <= prop.validations.max_length);
@@ -68,7 +72,7 @@ for (const [key, value] of Object.entries(settings)) {
 for (const locale of ["en", "zh_CN"]) {
   const data = YAML.parse(fs.readFileSync(`locales/${locale}.yml`, "utf8"))[locale];
   for (const key of Object.keys(settings)) assert.ok(data.theme_metadata.settings[key], `${locale}: ${key}`);
-  for (const collection of ["featured_items", "resource_links", "header_links"]) {
+  for (const collection of ["featured_items", "forum_links", "resource_links", "header_links"]) {
     for (const field of Object.keys(settings[collection].schema.properties)) {
       assert.ok(data.theme_metadata.settings[collection].schema.properties[field]?.label, `${locale}: ${collection}.${field}`);
     }

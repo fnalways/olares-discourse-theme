@@ -34,30 +34,85 @@ export function isHomeUrl(currentUrl, base = "") {
   return path === "/" && !filters.some(key => url.searchParams.has(key));
 }
 
-// Keep the community menu identical in the sidebar and the mobile drawer.
-// Discourse still authorizes every destination and owns its account panels.
-export function forumNavigation(currentUrl, base, user, taggingEnabled) {
+// Default titles follow the visitor's locale. Custom titles are used verbatim.
+const defaults = new Map([
+  ["/", ["overview", "Overview"]],
+  ["/latest", ["discussions", "Discussions"]],
+  ["/categories", ["categories", "Categories"]],
+  ["/c/updates-releases/6", ["announcements", "Announcements"]],
+  ["/c/feedback-support/5", ["help", "Get help"]],
+  ["/c/show-and-tell/10", ["showcase", "Show & tell"]],
+  ["/tags", ["tags", "Tags"]],
+  ["/my/messages", ["messages", "Messages"]],
+  ["/admin", ["admin", "Admin"]],
+]);
+
+function unmount(path, mount) {
+  const local = mount && (path === mount || path.startsWith(mount + "/"))
+    ? path.slice(mount.length) : path;
+  return local.replace(/\/+$/, "") || "/";
+}
+
+function activeScore(path, current, home) {
+  if (!path) return 0;
+  if (path === "/") return home ? 2 : 0;
+  if (path === current) return 2;
+  if (path === "/latest" && /^\/(new|hot|unread|top)$/.test(current)) return 1;
+  if (path === "/tags" && /^\/tags?(?:\/|$)/.test(current)) return 1;
+  return path.startsWith("/c/") && current.startsWith(path + "/") ? 1 : 0;
+}
+
+function resourceIcon(url) {
+  if (url.hostname === "github.com") return "github";
+  const paths = { os: "os", one: "one", market: "categories", benchmarks: "benchmarks", blog: "blog" };
+  return paths[url.pathname.split("/")[1]] || "link";
+}
+
+export function sidebarGroups(settings, { currentUrl, base, origin, user, taggingEnabled }) {
   const mount = basePath(base);
-  const current = (currentUrl || "").split(/[?#]/)[0].replace(/\/+$/, "");
-  const path = mount && current.startsWith(mount + "/") ? current.slice(mount.length) : current;
-  const links = [
-    ["overview", "/", isHomeUrl(currentUrl, base)],
-    ["discussions", "/latest", /^\/(latest|new|hot|unread|top)$/.test(path)],
-    ["categories", "/categories", path === "/categories"],
-    ["announcements", "/c/updates-releases/6", path.startsWith("/c/updates-releases/")],
-    ["help", "/c/feedback-support/5", path.startsWith("/c/feedback-support/")],
-    ["showcase", "/c/show-and-tell/10", path.startsWith("/c/show-and-tell/")],
-  ];
-  if (taggingEnabled) {
-    links.push(["tags", "/tags", /^\/tags?(?:\/|$)/.test(path)]);
+  const current = unmount((currentUrl || "").split(/[?#]/)[0], mount);
+  const home = isHomeUrl(currentUrl, base);
+
+  function group(heading, items, resources) {
+    const links = cleanLinks(items).flatMap(({ title, url, key }) => {
+      const item = items[key];
+      // Resource paths have always been relative to the website, not the forum.
+      let href = resources ? url : forumUrl(url, mount);
+      const target = new URL(href, origin);
+      const local = target.origin === origin && (!mount || target.pathname === mount || target.pathname.startsWith(mount + "/"));
+      const path = local ? unmount(target.pathname, mount) : "";
+      // Check the destination, never the editable label or icon.
+      if (/^\/admin(?:\/|$)/.test(path) && !user?.staff) return [];
+      if (/^\/tags?(?:\/|$)/.test(path) && !taggingEnabled) return [];
+      if (/^\/(?:my|u\/[^/]+)\/messages(?:\/|$)/.test(path)) {
+        if (!user?.can_send_private_messages || !user.username) return [];
+        if (path === "/my/messages") {
+          href = forumUrl(`/u/${encodeURIComponent(user.username)}/messages${target.search}${target.hash}`, mount);
+        }
+      }
+      const [id, original] = defaults.get(path) || [];
+      return [{
+        title, href, translation: title === original ? id : null,
+        icon: item.icon || id || resourceIcon(target),
+        outward: !local,
+        target: item.new_tab ? "_blank" : null,
+        rel: item.new_tab ? "noopener noreferrer" : null,
+        order: Number.isInteger(item.position) ? item.position : Infinity,
+        score: activeScore(path, current, home),
+      }];
+    }).sort((a, b) => a.order - b.order);
+    return { heading: heading?.trim(), links };
   }
-  if (user?.can_send_private_messages && user.username) {
-    links.push(["messages", `/u/${encodeURIComponent(user.username)}/messages`]);
+
+  const groups = [group(settings.forum_heading, settings.forum_links, false)];
+  if (settings.show_resource_navigation) {
+    groups.push(group(settings.resources_heading, settings.resource_links, true));
   }
-  if (user?.staff) {
-    links.push(["admin", "/admin"]);
-  }
-  return links;
+  if (settings.resources_first) groups.reverse();
+  const links = groups.flatMap(g => g.links);
+  const active = links.find(link => link.score === 2) || links.find(link => link.score === 1);
+  if (active) active.current = "page";
+  return groups.filter(g => g.links.length);
 }
 
 export function youtubeId(value) {

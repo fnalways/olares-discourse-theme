@@ -14,8 +14,10 @@ en:
       show_featured: "Show Featured on the unfiltered homepage only."
       featured_heading: "Featured section heading."
       discussion_label: "Link label shown only when a related topic URL is supplied."
-      show_resource_navigation: "Add Explore Olares to the native sidebar."
-      resources_heading: "Resource navigation heading."
+      forum_heading: "Optional heading for the forum links. Blank hides the heading."
+      resources_first: "Place the resource group above the forum links."
+      show_resource_navigation: "Show the resource group in the sidebar."
+      resources_heading: "Resource group heading. Blank hides the heading."
       featured_items:
         description: "Add, edit or remove Featured cards. Images and titles open the destination. Related discussion is optional."
         schema:
@@ -44,16 +46,44 @@ en:
             hidden:
               label: "Hide this item"
               description: "Keep the saved content but temporarily remove it from Featured."
-      resource_links:
-        description: "Manage sidebar destinations. Keep general Docs navigation in one place."
+      forum_links:
+        description: "Edit the forum menu for desktop and mobile. Default titles are translated automatically."
         schema:
           properties:
             title:
               label: "Link title"
             url:
               label: "Destination URL"
+              description: "Use a forum path such as /latest or a full HTTPS URL. Keep /my/messages for the current inbox and /admin for staff."
+            icon:
+              label: "Icon"
+              description: "Clear to choose automatically from the destination."
+            position:
+              label: "Display order"
+              description: "Lower numbers come first within this group. Ties follow list order. Blank entries come last."
             hidden:
               label: "Hide this link"
+            new_tab:
+              label: "Open in a new tab"
+      resource_links:
+        description: "Edit the shared desktop and mobile resource links."
+        schema:
+          properties:
+            title:
+              label: "Link title"
+            url:
+              label: "Destination URL"
+              description: "Use a full HTTPS URL or a site path such as /blog/."
+            icon:
+              label: "Icon"
+              description: "Clear to choose automatically from the destination."
+            position:
+              label: "Display order"
+              description: "Lower numbers come first within this group. Ties follow list order. Blank entries come last."
+            hidden:
+              label: "Hide this link"
+            new_tab:
+              label: "Open in a new tab"
       header_links:
         description: "Desktop header links. Hide duplicates if the parent theme already has these links."
         schema:

@@ -98,27 +98,48 @@ featured_items:
           max: 9999
       hidden:
         type: boolean
-show_resource_navigation:
-  type: bool
-  default: true
-resources_heading:
+forum_heading:
   type: string
-  default: "Explore Olares"
-resource_links:
+  default: ""
+forum_links:
   type: objects
   default:
-    - title: "Olares OS"
-      url: "https://www.olares.com/os"
-    - title: "Olares One"
-      url: "https://www.olares.com/one"
-    - title: "App market"
-      url: "https://www.olares.com/market/"
-    - title: "Benchmarks"
-      url: "https://www.olares.com/benchmarks/"
-    - title: "Blog"
-      url: "https://www.olares.com/blog/"
-    - title: "GitHub"
-      url: "https://github.com/beclab/Olares"
+    - title: "Overview"
+      url: "/"
+      icon: overview
+      position: 10
+    - title: "Discussions"
+      url: "/latest"
+      icon: discussions
+      position: 20
+    - title: "Categories"
+      url: "/categories"
+      icon: categories
+      position: 30
+    - title: "Announcements"
+      url: "/c/updates-releases/6"
+      icon: announcements
+      position: 40
+    - title: "Get help"
+      url: "/c/feedback-support/5"
+      icon: help
+      position: 50
+    - title: "Show & tell"
+      url: "/c/show-and-tell/10"
+      icon: showcase
+      position: 60
+    - title: "Tags"
+      url: "/tags"
+      icon: tags
+      position: 70
+    - title: "Messages"
+      url: "/my/messages"
+      icon: messages
+      position: 80
+    - title: "Admin"
+      url: "/admin"
+      icon: admin
+      position: 90
   schema:
     name: Link
     identifier: title
@@ -131,7 +152,77 @@ resource_links:
         required: true
         validations:
           url: true
+      icon:
+        type: enum
+        choices: [overview, discussions, categories, announcements, help, showcase, tags, messages, admin, os, one, benchmarks, blog, github, link]
+      position:
+        type: integer
+        validations:
+          min: 0
+          max: 9999
       hidden:
+        type: boolean
+      new_tab:
+        type: boolean
+resources_first:
+  type: bool
+  default: false
+show_resource_navigation:
+  type: bool
+  default: true
+resources_heading:
+  type: string
+  default: "Explore Olares"
+resource_links:
+  type: objects
+  default:
+    - title: "Olares OS"
+      url: "https://www.olares.com/os"
+      icon: os
+      position: 10
+    - title: "Olares One"
+      url: "https://www.olares.com/one"
+      icon: one
+      position: 20
+    - title: "App market"
+      url: "https://www.olares.com/market/"
+      icon: categories
+      position: 30
+    - title: "Benchmarks"
+      url: "https://www.olares.com/benchmarks/"
+      icon: benchmarks
+      position: 40
+    - title: "Blog"
+      url: "https://www.olares.com/blog/"
+      icon: blog
+      position: 50
+    - title: "GitHub"
+      url: "https://github.com/beclab/Olares"
+      icon: github
+      position: 60
+  schema:
+    name: Link
+    identifier: title
+    properties:
+      title:
+        type: string
+        required: true
+      url:
+        type: string
+        required: true
+        validations:
+          url: true
+      icon:
+        type: enum
+        choices: [overview, discussions, categories, announcements, help, showcase, tags, messages, admin, os, one, benchmarks, blog, github, link]
+      position:
+        type: integer
+        validations:
+          min: 0
+          max: 9999
+      hidden:
+        type: boolean
+      new_tab:
         type: boolean
 header_links:
   type: objects

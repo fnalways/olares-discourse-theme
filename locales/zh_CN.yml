@@ -14,8 +14,10 @@ zh_CN:
       show_featured: "仅在未筛选的首页显示 Featured。"
       featured_heading: "Featured 区域标题。"
       discussion_label: "填写关联话题时显示的链接文字。"
-      show_resource_navigation: "在原生侧栏加入 Explore Olares。"
-      resources_heading: "侧栏资源导航标题。"
+      forum_heading: "论坛导航标题。默认留空，不显示标题。"
+      resources_first: "将资源组放在论坛导航上方。"
+      show_resource_navigation: "显示侧栏资源组。"
+      resources_heading: "资源组标题。留空可隐藏标题。"
       featured_items:
         description: "新增、编辑或删除精选内容。图片和标题打开内容链接；关联讨论可留空。"
         schema:
@@ -44,16 +46,44 @@ zh_CN:
             hidden:
               label: "隐藏此内容"
               description: "保留已填内容，暂时不在首页显示。"
-      resource_links:
-        description: "管理侧栏站外链接。通用 Docs 导航保留一个入口即可。"
+      forum_links:
+        description: "编辑桌面和手机共用的论坛导航。默认名称会自动翻译。"
         schema:
           properties:
             title:
               label: "链接名称"
             url:
               label: "目标链接"
+              description: "填写 /latest 等论坛路径或完整 HTTPS 链接。保留 /my/messages 和 /admin 可自动匹配个人收件箱和管理权限。"
+            icon:
+              label: "图标"
+              description: "留空会根据链接自动选择图标。"
+            position:
+              label: "显示顺序"
+              description: "组内按数字从小到大排列。相同数字按列表顺序排列，留空排在最后。"
             hidden:
               label: "隐藏此链接"
+            new_tab:
+              label: "在新标签页中打开"
+      resource_links:
+        description: "编辑桌面和手机共用的资源链接。"
+        schema:
+          properties:
+            title:
+              label: "链接名称"
+            url:
+              label: "目标链接"
+              description: "填写完整 HTTPS 链接或 /blog/ 等网站路径。"
+            icon:
+              label: "图标"
+              description: "留空会根据链接自动选择图标。"
+            position:
+              label: "显示顺序"
+              description: "组内按数字从小到大排列。相同数字按列表顺序排列，留空排在最后。"
+            hidden:
+              label: "隐藏此链接"
+            new_tab:
+              label: "在新标签页中打开"
       header_links:
         description: "桌面顶栏链接。若父主题已有相同入口，可在这里隐藏重复项。"
         schema:
