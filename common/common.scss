@@ -1,5 +1,7 @@
 // Theme settings are compiled by Discourse. All native styling can be disabled independently.
 @if $enabled {
+  .oc-featured-tools { display: flex; justify-content: flex-end; margin-block: 8px; font-size: 13px; }
+  .oc-featured-status { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; padding-block: 16px; font-size: 14px; color: var(--primary-high); }
   @if $use_geist_font {
     @font-face { font-family: "Olares Geist"; font-style: normal; font-weight: 400; font-display: swap; src: url($olares_geist_regular) format("truetype"); }
     @font-face { font-family: "Olares Geist"; font-style: normal; font-weight: 500; font-display: swap; src: url($olares_geist_medium) format("truetype"); }

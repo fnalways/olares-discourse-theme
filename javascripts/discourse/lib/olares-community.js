@@ -1,4 +1,4 @@
-// Pure configuration helpers. No requests, analytics, or access to private forum data.
+// Configuration helpers and a public-only Featured post reader. No privileged API access.
 export function safeUrl(value) {
   if (typeof value !== "string") return "";
   const url = value.trim();
@@ -178,4 +178,108 @@ export function uniquePeople(topic) {
     seen.add(key);
     return true;
   }).slice(0, 5);
+}
+
+
+const LINK_LABELS = new Set(["内容链接", "content", "content link"]);
+const DISCUSSION_LABELS = new Set(["参与讨论", "关联讨论", "discussion"]);
+const excluded = "blockquote, aside, pre, code, .quote";
+
+// Parse inert cooked HTML; never inject a post's HTML into the homepage.
+// All editable card fields live in the wiki body, including the title.
+export function topicCard(topic, { categoryId, base = "", origin, parseHtml }) {
+  if (!topic || topic.category_id !== categoryId || topic.archetype !== "regular" ||
+      topic.visible === false || topic.deleted_at || topic.archived) return null;
+  const post = topic.post_stream?.posts?.find(p => p.post_number === 1);
+  if (!post?.wiki || post.hidden || post.deleted_at || post.user_deleted || !post.cooked) return null;
+  const doc = parseHtml(post.cooked);
+  const allowed = selector => [...doc.querySelectorAll(selector)].filter(el => !el.closest(excluded));
+  for (const br of doc.querySelectorAll("br")) br.replaceWith("\n");
+  const lines = allowed("p").map(el => el.textContent).join("\n");
+  const statuses = [...lines.matchAll(/^(?:状态|status)\s*[:：]\s*(.*?)\s*$/gim)];
+  if (statuses.length !== 1 || !["展示", "live"].includes(statuses[0][1].toLowerCase())) return null;
+  const orders = [...lines.matchAll(/^(?:排序|order)\s*[:：]\s*(.*?)\s*$/gim)];
+  if (orders.length !== 1 || !/^\d{1,4}$/.test(orders[0][1])) return null;
+  const title = allowed("h2")[0]?.textContent.trim();
+  if (!title || title.length > 180) return null;
+  const links = allowed("a[href]");
+  const matching = labels => links.filter(a => labels.has(a.textContent.trim().toLowerCase()));
+  const content = matching(LINK_LABELS);
+  const discussion = matching(DISCUSSION_LABELS);
+  if (content.length !== 1 || discussion.length > 1) return null;
+  const url = safeUrl(content[0].getAttribute("href"));
+  if (!url) return null;
+  let discussionUrl = "";
+  if (discussion.length) {
+    discussionUrl = forumUrl(discussion[0].getAttribute("href"), base);
+    if (!discussionUrl) return null;
+    const target = new URL(discussionUrl, origin);
+    const prefix = forumUrl("/t/", base);
+    // A related discussion must be a topic on this forum, not a second external CTA.
+    if (target.origin !== origin || !target.pathname.startsWith(prefix) ||
+        !/\/(?:[^/]+\/)?\d+(?:\/\d+)?\/?$/.test(target.pathname.slice(prefix.length - 1))) return null;
+  }
+  const image = allowed("img[src]").find(img => !img.classList.contains("emoji"));
+  const card = cleanFeatured([{
+    title, url, cover_image: image?.getAttribute("src"), image_alt: image?.getAttribute("alt") || "",
+    discussion_url: discussionUrl, position: Number(orders[0][1]),
+  }], base)[0];
+  return card ? { ...card, key: `topic-${topic.id}`, topicId: topic.id } : null;
+}
+
+export function canManageFeatured(user, groupName) {
+  return !!user && (user.admin || user.groups?.some(group => group.name === groupName));
+}
+
+// Fetch anonymously even for admins, so a private category/post cannot leak into
+// public cards. No shared cache, API key, credentials, or privileged requests.
+export async function loadFeaturedTopics({ categoryId, base = "", origin, signal, fetchImpl = fetch, parseHtml }) {
+  if (!Number.isInteger(categoryId) || categoryId < 1) return [];
+  const read = async path => {
+    const response = await fetchImpl(forumUrl(path, base), {
+      credentials: "omit", cache: "no-store", redirect: "error", signal,
+      headers: { Accept: "application/json" },
+    });
+    if (!response.ok) {
+      const error = new Error(`Featured request failed (${response.status})`);
+      error.status = response.status;
+      throw error;
+    }
+    return response.json();
+  };
+  const topics = new Map();
+  let complete = false;
+  for (let page = 0; page < 10; page++) {
+    const data = await read(`/c/${categoryId}/none/l/latest.json?order=created&ascending=true&page=${page}`);
+    if (!Array.isArray(data.topic_list?.topics)) throw new Error("Invalid Featured topic list");
+    const before = topics.size;
+    for (const topic of data.topic_list.topics) {
+      if (topic.category_id === categoryId && Number.isInteger(topic.id)) topics.set(topic.id, topic);
+    }
+    if (topics.size > 100) throw new Error("Featured category exceeds 100 topics");
+    if (!data.topic_list.more_topics_url) { complete = true; break; }
+    if (topics.size === before) throw new Error("Featured pagination did not advance");
+  }
+  if (!complete) throw new Error("Featured pagination limit exceeded");
+  // Stable tie-breaker: most recently created topic first, unaffected by replies.
+  const ordered = [...topics.values()].sort((a, b) => b.id - a.id);
+  const cards = new Array(ordered.length);
+  let cursor = 0;
+  const worker = async () => {
+    while (cursor < ordered.length) {
+      const index = cursor++;
+      const listed = ordered[index];
+      if (listed.visible === false || listed.archived || listed.deleted_at) continue;
+      let topic;
+      try { topic = await read(`/t/${listed.id}/1.json`); }
+      catch (error) {
+        if ([403, 404].includes(error.status)) continue; // Removed/made private since listing.
+        throw error;
+      }
+      if (topic.id !== listed.id) continue;
+      cards[index] = topicCard(topic, { categoryId, base, origin, parseHtml });
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(4, ordered.length) }, worker));
+  return cards.filter(Boolean).sort((a, b) => a.order - b.order);
 }

@@ -8,7 +8,8 @@ Preserve the accepted discussion-first forum direction. This package ports that 
 - Real native discussion rows remain the main content. Preserve pinning, permissions, category filters and navigation.
 - Participant avatars in lists are 24px. Mobile combines the author and other participants; private messages retain core behavior.
 - A subcategory uses one 10px square, diagonally divided between its parent and own colors. A category without a parent uses one color.
-- Use Discourse's native admin object editor. No bespoke CMS, JSON editing or simulated admin form.
+- Maintain Featured through public wiki topic bodies. Category creation/reply permissions and wiki edit permissions authorize a non-admin operator group. The admin object list remains a manual legacy fallback. No JSON editing or custom server plugin.
+- Maintenance topics and related discussion topics are separate concepts. The optional discussion URL has no automatic fallback to the maintenance topic.
 - No added welcome banner, homepage Community Spotlight, footer or additional analytics scripts. Optional link events use the existing GA4 integration.
 
 The earlier browser prototype is the approved visual reference, not a runtime test of this package. Desktop layout was checked in a real Discourse preview. See `docs/VALIDATION.md` for remaining mobile and role checks.

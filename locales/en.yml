@@ -19,6 +19,9 @@ en:
       resources_first: "Place the resource group above the forum links."
       show_resource_navigation: "Show the resource group in the sidebar."
       resources_heading: "Resource group heading. Blank hides the heading."
+      featured_source: "topics reads public wiki posts from the configured category; settings uses the legacy admin cards. Failed or empty post feeds never fall back to old cards."
+      featured_category_id: "One-time setup: public category ID containing Featured wiki posts. 0 leaves post-based Featured unconfigured."
+      featured_editor_group: "Group name for the Manage Featured shortcut. Actual editing permissions must be configured in Discourse; this setting grants no rights."
       featured_items:
         description: "Add, edit or remove Featured cards. Images and titles open the destination. Related discussion is optional."
         schema:
@@ -96,6 +99,12 @@ en:
             hidden:
               label: "Hide this link"
   featured:
+    manage: "Manage Featured"
+    loading: "Loading Featured…"
+    error: "Featured could not load. Try again."
+    retry: "Retry"
+    setup: "Set a Featured category in component settings to begin."
+    empty: "No published Featured cards. Open Manage Featured to add or publish one."
     previous: "Previous featured item"
     next: "Next featured item"
     position: "%{current} / %{total}"

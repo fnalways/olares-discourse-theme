@@ -19,6 +19,9 @@ zh_CN:
       resources_first: "将资源组放在论坛导航上方。"
       show_resource_navigation: "显示侧栏资源组。"
       resources_heading: "资源组标题。留空可隐藏标题。"
+      featured_source: "topics 从指定分类的公开 Wiki 帖读取；settings 使用旧后台卡片。帖子为空或加载失败时不会恢复旧卡片。"
+      featured_category_id: "首次配置：存放 Featured 运营帖的公开分类 ID。0 表示尚未配置帖子来源。"
+      featured_editor_group: "显示“管理 Featured”入口的运营组名称。实际编辑权限需在 Discourse 配置；此设置不授予权限。"
       featured_items:
         description: "新增、编辑或删除精选内容。图片和标题打开内容链接；关联讨论可留空。"
         schema:
@@ -96,6 +99,12 @@ zh_CN:
             hidden:
               label: "隐藏此链接"
   featured:
+    manage: "管理 Featured"
+    loading: "正在加载 Featured…"
+    error: "Featured 加载失败，请重试。"
+    retry: "重试"
+    setup: "请先在组件设置中填写 Featured 分类 ID。"
+    empty: "还没有展示中的卡片。打开“管理 Featured”新增或发布内容。"
     previous: "上一条精选内容"
     next: "下一条精选内容"
     position: "%{current} / %{total}"

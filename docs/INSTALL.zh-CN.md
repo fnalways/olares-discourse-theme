@@ -2,13 +2,15 @@
 
 按这个顺序操作：**个人 GitHub 仓库 → 安装组件 → 创建测试主题 → 关联组件 → Preview**。本次停在预览，不启用到正式主题。
 
+本分支为 **0.6.0 发帖维护 Featured 预览版**，安装分支填写 `codex/featured-posts`。首次权限和模板配置见 [Featured 设置指南](FEATURED-SETUP.zh-CN.md)。
+
 “主题”承载论坛整体外观；“组件”添加 Featured 和本次设计的样式。创建主题与安装组件是两个独立操作，最后通过 **Included components** 关联起来。“测试主题”只是一个用于预览的普通主题，不是另建一套论坛。
 
-## 已安装 0.3.0 时怎样更新
+## 已安装旧版本时怎样预览这次更新
 
-打开现有 Olares Community 组件，确认只关联 Olares Community Preview，点击 **Check for updates**，出现新版本后点击 **Update**。无需重复安装或删除旧组件。在测试父主题中关闭 **Enable welcome banner**，将 **Search experience** 设为 **Search field in site header**，再点 **Preview**。保留非默认、用户不可选状态。普通站点公告和管理员预览提示保持原生行为。
+这次更新位于独立分支，直接在跟踪 `main` 的旧组件上点 Update 不会取得本次代码。请从 `codex/featured-posts` 另装一个组件实例，只关联测试主题，并在测试主题中解除旧版组件关联，避免重复渲染。原组件和原设置保留。
 
-论坛主导航使用 `forum_links`，桌面顶栏链接使用 `header_links`，站外资源使用 `resource_links`，轮播继续使用 `featured_items`。若父主题已带相同外链，请隐藏重复项。桌面和手机共用侧栏。标签功能启用时显示 Tags。具有私信权限的用户可通过 Messages 打开自己的收件箱，管理员和版主可通过 Admin 进入后台。快捷分类对应 Olares 的公告、求助和社区分享，分类 ID 分别为 6、5、10。
+论坛主导航仍使用 `forum_links`，顶栏使用 `header_links`，站外资源使用 `resource_links`。Featured 改为帖子来源，需要先完成 [运营分类与权限配置](FEATURED-SETUP.zh-CN.md)。
 
 ## 1. 使用个人 GitHub 仓库
 
@@ -18,7 +20,7 @@
 |---|---|
 | 仓库类型 | 公开仓库 |
 | Discourse 安装地址 | `https://github.com/fnalways/olares-discourse-theme.git` |
-| 分支 | `main` |
+| 分支 | `codex/featured-posts` |
 
 仓库根目录直接放置 `about.json` 和 `settings.yml`。GitHub 是组件的安装和更新来源；实际效果在 Discourse 的 **Preview** 中查看，不是在 GitHub 网页预览。
 
@@ -26,7 +28,7 @@
 
 1. 用管理员账号进入 **Admin → Appearance → Themes and components**，切换到 **Components**。
 2. 点击 **Install → From a git repository**。
-3. 粘贴上面的安装地址；如果有分支输入框，填写 `main`。
+3. 粘贴上面的安装地址；如果有分支输入框，填写 `codex/featured-posts`。
 4. 直接点击 **Install**。公开仓库不需要 SSH 公钥、Deploy key 或 GitHub token。
 5. 安装后应能看到 **Olares Community** 组件。此时先不关联任何正式主题，也不要选择应用到全部主题。
 
@@ -46,17 +48,13 @@
 
 新建的普通主题不会自动复制现有正式主题的自定义导航、配色和其他组件。先选浅色配色查看本组件效果；需要复现现有顶部导航时，只在测试主题上关联相应导航组件。不要为了预览改动正式主题或全站设置。
 
-## 4. 编辑 Featured，再刷新预览
+## 4. 配置发帖维护 Featured
 
-在 **Components → Olares Community → Settings** 中：
+管理员首次按 [设置指南](FEATURED-SETUP.zh-CN.md) 建立运营组、公开分类、默认 Wiki 和帖子模板，并在新测试组件填写分类 ID。之后运营成员在该分类发帖或编辑首帖，不必进入 Admin。
 
-1. 编辑 `featured_items`，确认三条初始示例仍是希望推荐的公开内容；替换或隐藏不需要的条目。
-2. 按 [Featured 指南](FEATURED.zh-CN.md) 上传封面、填写标题和目标链接。
-3. 按照[侧栏编辑指南](SIDEBAR.zh-CN.md)调整 `forum_links` 和 `resource_links`。
-4. 通用 Docs 入口保留在现有顶部导航中。本组件的默认侧栏不会再添加一个通用 Docs；具体指南仍可作为 Featured 内容。
-5. 如要修改首页标题、简介或按钮文字，直接编辑 `home_title`、`home_description`、`start_discussion_label`。
+日常操作见 [运营编辑指南](FEATURED.zh-CN.md)：正文标题、封面、内容链接、排序数字和展示/下架状态均可编辑；关联讨论完全可选。旧后台 `featured_items` 保留为手动回退来源。
 
-设置保存后刷新测试预览。新增上传的图片由 Discourse 管理，不需要放到 GitHub。
+侧栏的 `resource_links`、`forum_links` 以及首页固定文案仍在组件设置中维护。此次只改变 Featured 内容管理流程。
 
 ## 5. 预览时核对原生论坛配置
 
@@ -71,7 +69,7 @@
 
 按 [验收清单](VALIDATION.md#安装后的验收清单) 检查桌面和手机，以及管理员、普通成员、访客三种身份。已核对管理员桌面预览，其他身份和手机仍需单独验证。
 
-安装了旧版演示组件时，在测试父主题中解除旧组件关联，再关联这一版，避免重复首页和样式。旧版设置键与 0.3.0 不完全一致，没有自动迁移；先备份旧设置，再在新表单中录入内容。
+安装了旧版演示组件时，在测试父主题中解除旧组件关联，再关联这一版，避免重复首页和样式。旧版设置键与 0.3.0 不完全一致，没有自动迁移；先备份旧设置，再按正文模板将 Featured 内容录入运营帖。
 
 回退时解除新组件与相应父主题的关联，或关闭其 `enabled` 设置，再刷新。不要通过删除帖子、分类或上传资源来回退样式。以后若启用到了正式主题，回退同样在主题关联中处理。
 

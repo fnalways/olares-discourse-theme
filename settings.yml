@@ -43,6 +43,17 @@ featured_heading:
 discussion_label:
   type: string
   default: "Join the discussion"
+featured_source:
+  type: enum
+  default: topics
+  choices: [topics, settings]
+featured_category_id:
+  type: integer
+  default: 0
+  min: 0
+featured_editor_group:
+  type: string
+  default: "featured-editors"
 featured_items:
   type: objects
   description: "Manage Featured cards here. Upload a cover, edit the title and destination, optionally link a forum topic, set order or hide an entry."

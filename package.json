@@ -1,6 +1,6 @@
 {
   "name": "olares-discourse-theme",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -15,8 +15,9 @@
     "@glimmer/syntax": "^0.95.0",
     "content-tag": "^4.1.0",
     "handlebars": "^4.7.8",
+    "linkedom": "^0.18.15",
     "sass": "^1.93.0",
     "yaml": "^2.8.0"
   },
-  "description": "Olares Discourse theme component with admin-editable Featured content"
+  "description": "Olares Discourse component with post-maintained Featured content"
 }

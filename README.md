@@ -1,14 +1,14 @@
 # Olares Community
 
-将已确认的社区首页设计实现为 Discourse 主题组件。讨论列表、分类、帖子详情和权限继续使用 Discourse 原生功能；Featured 和侧栏导航通过管理员后台维护。
+将已确认的社区首页设计实现为 Discourse 主题组件。讨论列表、分类、帖子详情和权限继续使用 Discourse 原生功能；Featured 通过运营 Wiki 帖维护，侧栏导航仍通过管理员后台配置。
 
-**版本：0.5.0。源码存放于个人 GitHub 仓库，另提供本地安装包。仅供测试主题预览，未启用为默认主题。** 已检查 Discourse 管理员桌面预览。
+**版本：0.6.0。源码存放于个人 GitHub 仓库，另提供本地安装包。仅供测试主题预览，未启用为默认主题。** 此前版本已检查管理员桌面预览；本次发帖维护流程尚未在真实 Discourse 验证。
 
-个人仓库：[fnalways/olares-discourse-theme](https://github.com/fnalways/olares-discourse-theme)，公开，安装分支 `main`。先从 Git 安装组件，再创建并关联测试主题，最后点击 Preview。
+个人仓库：[fnalways/olares-discourse-theme](https://github.com/fnalways/olares-discourse-theme)，公开，本次预览分支 `codex/featured-posts`，正式 `main` 不受本次提交影响。先从 Git 安装组件，再创建并关联测试主题，最后点击 Preview。
 
-## 从 0.3.0 更新
+## 从已有版本预览这次更新
 
-直接更新现有组件，保留 Featured 设置。测试父主题关闭 **Enable welcome banner** 并选择 **Search field in site header**。首页展示 Featured 和话题列表，Discussions 打开完整 Latest 页面。顶栏链接在 `header_links` 编辑，桌面和手机共用一套侧栏。Categories 和 Tags 通往完整目录，Messages 和 Admin 根据账号权限显示。
+本次请按预览分支另装组件实例，仅关联测试主题，并按 [首次配置指南](docs/FEATURED-SETUP.zh-CN.md) 配置运营分类。不要直接更新同时关联正式主题的实例。已有导航和统计逻辑保留；此次不更改线上设置。
 
 ## 管理员从这里开始
 
@@ -25,21 +25,23 @@
 
 - 首页 Featured：16:9 封面、标题直接跳转、手动切换，不自动轮播。桌面三列，窄屏横向浏览。
 - YouTube 视频与博客、文档使用同一种卡片。点击打开内容，不嵌入播放器。
-- 有关联话题才显示 `Join the discussion`。管理员使用链接输入框填写，不需要修改代码。
-- Discourse 原生对象编辑表单：新增、删除、上传图片、替换图片、编辑标题和链接、设置排序数字、隐藏条目。字段说明提供中英文。
+- 有关联话题才显示 `Join the discussion`。运营人员在 Wiki 正文中添加可选讨论链接，不需要修改代码。
+- 一篇运营 Wiki 帖对应一张卡片。运营组成员编辑首帖正文即可共同维护标题、图片、目标链接、可选关联讨论、数字排序和展示/下架状态，无需 admin。
 - 原生讨论列表保留置顶状态，并增加置顶文字和分隔样式。
 - 列表参与者头像为 24px；手机列表将作者和其他参与者合并去重。私信继续保留原生单头像行为。
 - 子分类使用一个 10px 双色方块，颜色来自父分类和子分类；普通分类显示单色。
 - 帖子标题、正文、回复的字号和间距由 Discourse 父主题控制。首页、Discussions、分类、子分类和帖子底部的推荐话题列表统一沿用父主题的字号和内边距。没有额外 footer 或 Community Spotlight。
 - 个人资料和偏好设置沿用社区侧栏。可通过 Track forum clicks 控制五类点击事件，复用论坛已有 GA4。主题预览不发送新增事件。
 
-## 后台入口
+## 内容维护入口
 
-安装并关联到一个测试主题后，进入：
+管理员首次按 [运营权限设置](docs/FEATURED-SETUP.zh-CN.md) 配置公开分类、运营组、默认 Wiki 和帖子模板，再在测试组件填一次分类 ID。
 
-**Admin → Appearance → Themes and components → Components → Olares Community → Settings → featured_items → Edit**
+之后运营人员从首页 **管理 Featured** 进入分类，直接发帖或编辑 Wiki 首帖。排序改数字，下架改“状态：下架”，保存并刷新首页即可。运营帖仅作为卡片内容记录，不会自动作为 `Join the discussion` 的目标；没有另外的讨论帖也可以发布。
 
-菜单名称可能随 Discourse 版本和后台语言变化。Featured 的内容保存于 Discourse 数据库；GitHub 保存组件代码和首次安装的默认值。通常的内容更新只操作后台，不提交 GitHub。
+普通用户只能查看运营分类，运营组具有回复/创建和 Wiki 编辑权限。公开主题组件不能把私有草稿变成公开内容，因此运营帖及其编辑历史是公开的，下架仅从首页移除。实际授权由 Discourse 服务端执行。
+
+`featured_source` 默认是 `topics`。旧后台数据保留在 `featured_items`，仅在手动选择 `settings` 时使用，不自动回退。初次尚未填写分类 ID 时不显示帖子来源卡片。
 
 ## 目录
 
@@ -71,8 +73,8 @@ npm run verify
 
 生成：
 
-- `dist/olares-community-0.5.0.tar.gz`：供 Discourse “From your device” 导入的组件。
-- `dist/olares-discourse-theme-source-0.5.0.zip`：完整源码，含说明和检查工具。
+- `dist/olares-community-0.6.0.tar.gz`：供 Discourse “From your device” 导入的组件。
+- `dist/olares-discourse-theme-source-0.6.0.zip`：完整源码，含说明和检查工具。
 - `dist/SHA256SUMS.txt`：上述两个文件的校验值。
 
 最低版本声明为 `2026.9.0-latest`，以 Olares 论坛观察到的版本和对应源码接口为依据。具体兼容性及未验证项见 [VALIDATION.md](docs/VALIDATION.md)。本组件不是完整父主题，也不会自动修改站点配色、默认首页或分类配置。

@@ -1,26 +1,83 @@
 import Component from "@glimmer/component";
 import { tracked } from "@glimmer/tracking";
 import { action } from "@ember/object";
+import { service } from "@ember/service";
 import { on } from "@ember/modifier";
 import { registerDestructor } from "@ember/destroyable";
 import { modifier } from "ember-modifier";
 import getURL from "discourse/lib/get-url";
 import { i18n } from "discourse-i18n";
-import { cleanFeatured } from "../lib/olares-community";
+import { cleanFeatured, canManageFeatured, loadFeaturedTopics } from "../lib/olares-community";
 import OlaresFeaturedCard from "./olares-featured-card";
 
 export default class OlaresFeatured extends Component {
+  @service currentUser;
+  @tracked topicItems = [];
+  @tracked loading = false;
+  @tracked failed = false;
   @tracked overflow = false;
   @tracked atStart = true;
   @tracked atEnd = false;
   @tracked position = 1;
   rail = null;
+  request = null;
+  disposed = false;
+  lastLoad = 0;
 
   constructor() {
     super(...arguments);
-    registerDestructor(this, () => { this.rail = null; });
+    const refresh = () => {
+      if (!this.loading && Date.now() - this.lastLoad > 30000) this.reload();
+    };
+    window.addEventListener("focus", refresh);
+    registerDestructor(this, () => {
+      this.disposed = true;
+      this.request?.abort();
+      this.rail = null;
+      window.removeEventListener("focus", refresh);
+    });
+    this.reload();
   }
-  get items() { return cleanFeatured(settings.featured_items, getURL("/")); }
+  get postBased() { return settings.featured_source === "topics"; }
+  get categoryId() { return Number(settings.featured_category_id); }
+  get canManage() { return this.postBased && canManageFeatured(this.currentUser, settings.featured_editor_group); }
+  get manageUrl() { return this.categoryId > 0 ? getURL(`/c/${this.categoryId}`) : null; }
+  get items() { return this.postBased ? this.topicItems : cleanFeatured(settings.featured_items, getURL("/")); }
+  get showTools() { return settings.show_featured && this.canManage; }
+  get showStatus() { return settings.show_featured && this.postBased && (this.loading || this.failed || (this.canManage && !this.items.length)); }
+  get manageLabel() { return i18n(themePrefix("featured.manage")); }
+  get retryLabel() { return i18n(themePrefix("featured.retry")); }
+  get statusLabel() {
+    if (!this.categoryId) return i18n(themePrefix("featured.setup"));
+    if (this.loading) return i18n(themePrefix("featured.loading"));
+    if (this.failed) return i18n(themePrefix("featured.error"));
+    return i18n(themePrefix("featured.empty"));
+  }
+  @action async reload() {
+    if (!settings.show_featured || !this.postBased || !this.categoryId || this.disposed) return;
+    this.request?.abort();
+    const controller = new AbortController();
+    this.request = controller;
+    this.loading = true;
+    this.failed = false;
+    this.topicItems = [];
+    this.lastLoad = Date.now();
+    const timeout = setTimeout(() => controller.abort(), 20000);
+    try {
+      const items = await loadFeaturedTopics({
+        categoryId: this.categoryId, base: getURL("/"), origin: window.location.origin,
+        signal: controller.signal,
+        parseHtml: html => new DOMParser().parseFromString(html, "text/html"),
+      });
+      if (!this.disposed && this.request === controller) this.topicItems = items;
+    } catch {
+      controller.abort();
+      if (!this.disposed && this.request === controller) this.failed = true;
+    } finally {
+      clearTimeout(timeout);
+      if (!this.disposed && this.request === controller) this.loading = false;
+    }
+  }
   get visible() { return settings.show_featured && this.items.length > 0; }
   get heading() { return settings.featured_heading; }
   get discussionLabel() { return settings.discussion_label; }
@@ -81,6 +138,15 @@ export default class OlaresFeatured extends Component {
   }
 
   <template>
+    {{#if this.showTools}}
+      {{#if this.manageUrl}}<div class="oc-featured-tools"><a href={{this.manageUrl}}>{{this.manageLabel}}</a></div>{{/if}}
+    {{/if}}
+    {{#if this.showStatus}}
+      <div class="oc-featured-status" role="status">
+        {{this.statusLabel}}
+        {{#if this.failed}}<button type="button" class="btn btn-small" {{on "click" this.reload}}>{{this.retryLabel}}</button>{{/if}}
+      </div>
+    {{/if}}
     {{#if this.visible}}
       <section class="oc-featured" aria-label={{this.heading}}>
         <div class="oc-featured-heading">
