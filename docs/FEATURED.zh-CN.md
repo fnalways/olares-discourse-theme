@@ -1,3 +1,5 @@
+> 本文为原设置模式说明。独立 Featured 管理插件请先看 [新版说明](FEATURED-PLUGIN.zh-CN.md)，不要照本文更新生产组件。
+
 # 在后台维护 Featured
 
 日常修改不需要开发者，也不需要提交 GitHub。使用管理员账号进入组件的设置页，找到 `featured_items`，打开 **Edit**。这是 Discourse 原生的对象列表编辑器，表单由本仓库的 `settings.yml` 和 `locales/` 定义。[原生对象设置说明](https://meta.discourse.org/t/objects-type-for-theme-settings/305009)

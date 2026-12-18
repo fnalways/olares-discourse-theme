@@ -1,5 +1,8 @@
 import Component from "@glimmer/component";
 import { tracked } from "@glimmer/tracking";
+import { service } from "@ember/service";
+import { ajax } from "discourse/lib/ajax";
+import { featuredEndpoint, pluginFeatured } from "../lib/olares-featured-source";
 import { action } from "@ember/object";
 import { on } from "@ember/modifier";
 import { registerDestructor } from "@ember/destroyable";
@@ -10,6 +13,10 @@ import { cleanFeatured } from "../lib/olares-community";
 import OlaresFeaturedCard from "./olares-featured-card";
 
 export default class OlaresFeatured extends Component {
+  @service currentUser;
+  @tracked remoteItems = [];
+  @tracked loadFailed = false;
+  @tracked loading = false;
   @tracked overflow = false;
   @tracked atStart = true;
   @tracked atEnd = false;
@@ -19,9 +26,30 @@ export default class OlaresFeatured extends Component {
   constructor() {
     super(...arguments);
     registerDestructor(this, () => { this.rail = null; });
+    this.loadItems();
   }
-  get items() { return cleanFeatured(settings.featured_items, getURL("/")); }
-  get visible() { return settings.show_featured && this.items.length > 0; }
+  get items() {
+    return settings.featured_source === "settings" ? cleanFeatured(settings.featured_items, getURL("/")) : this.remoteItems;
+  }
+  get canManage() { return Boolean(this.currentUser?.can_manage_olares_featured); }
+  get manageUrl() { return getURL("/olares-featured/manage"); }
+  get pluginMode() { return settings.featured_source !== "settings"; }
+  get previewOnly() { return settings.featured_source === "plugin_preview"; }
+  async loadItems() {
+    if (!settings.show_featured) return;
+    const endpoint = featuredEndpoint(settings.featured_source, this.canManage);
+    if (!endpoint) return;
+    this.loading = true;
+    try {
+      const data = await ajax(endpoint);
+      if (!this.isDestroying && !this.isDestroyed) this.remoteItems = pluginFeatured(data, getURL("/"));
+    } catch {
+      if (!this.isDestroying && !this.isDestroyed) this.loadFailed = true;
+    } finally {
+      if (!this.isDestroying && !this.isDestroyed) this.loading = false;
+    }
+  }
+  get visible() { return settings.show_featured && (this.items.length > 0 || this.canManage); }
   get heading() { return settings.featured_heading; }
   get discussionLabel() { return settings.discussion_label; }
   get previousLabel() { return i18n(themePrefix("featured.previous")); }
@@ -85,6 +113,7 @@ export default class OlaresFeatured extends Component {
       <section class="oc-featured" aria-label={{this.heading}}>
         <div class="oc-featured-heading">
           <h2>{{this.heading}}</h2>
+          {{#if this.canManage}}<a class="oc-featured-manage" href={{this.manageUrl}}>{{i18n (themePrefix "featured.manage")}}</a>{{/if}}
           {{#if this.overflow}}
             <div class="oc-featured-controls" {{on "keydown" this.keydown}}>
               <span class="oc-featured-position" aria-live="polite" aria-atomic="true">{{this.positionLabel}}</span>
@@ -93,6 +122,11 @@ export default class OlaresFeatured extends Component {
             </div>
           {{/if}}
         </div>
+        {{#if this.canManage}}
+          {{#if this.previewOnly}}<p class="oc-featured-note">{{i18n (themePrefix "featured.preview")}}</p>{{/if}}
+          {{#if this.loadFailed}}<p class="oc-featured-note" role="status">{{i18n (themePrefix "featured.load_failed")}}</p>{{/if}}
+          {{#if this.loading}}<p class="oc-featured-note" role="status">{{i18n (themePrefix "featured.loading")}}</p>{{/if}}
+        {{/if}}
         <div class="oc-featured-rail" {{this.observeRail}}>
           {{#each this.items key="key" as |item|}}<OlaresFeaturedCard @item={{item}} @discussionLabel={{this.discussionLabel}} />{{/each}}
         </div>

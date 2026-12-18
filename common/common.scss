@@ -326,3 +326,8 @@
   html[lang^="zh"] body #main-outlet:has(.oc-discussions) .topic-list tbody > tr.pinned + :nth-child(1 of .topic-list-item:not(.pinned)) > td:first-child::before { content: "最新讨论"; }
   html[lang^="zh"] body .topic-list th.posters::before { content: "参与者"; }
 }
+
+@if $enabled {
+  .oc-featured-manage { margin-inline-start: auto; font-size: 0.8125rem; }
+  .oc-featured-note { font-size: 0.875rem; color: var(--primary-high); margin-block: 0.5rem 1rem; }
+}

@@ -1,3 +1,5 @@
+> **v0.7.0 独立 Featured 管理插件适配预览版**：本分支不会更新线上主题。默认 `featured_source: settings` 保留现有卡片。运营不发帖维护 Featured 的方案见 [插件说明](docs/FEATURED-PLUGIN.zh-CN.md)，插件代码在 [独立仓库](https://github.com/fnalways/discourse-olares-featured)。以下原有安装说明继续适用于 legacy settings 模式。
+
 # Olares Community
 
 将已确认的社区首页设计实现为 Discourse 主题组件。讨论列表、分类、帖子详情和权限继续使用 Discourse 原生功能；Featured 和侧栏导航通过管理员后台维护。

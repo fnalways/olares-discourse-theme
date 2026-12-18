@@ -2,7 +2,7 @@
   "name": "Olares Community",
   "component": true,
   "authors": "Olares",
-  "theme_version": "0.5.0",
+  "theme_version": "0.7.0",
   "minimum_discourse_version": "2026.9.0-latest",
   "about_url": "https://github.com/fnalways/olares-discourse-theme",
   "license_url": null,

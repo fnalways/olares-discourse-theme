@@ -37,6 +37,14 @@ start_discussion_label:
 show_featured:
   type: bool
   default: true
+featured_source:
+  type: enum
+  default: settings
+  choices:
+    - settings
+    - plugin_preview
+    - plugin
+  description: "Keep existing settings, preview the independent plugin as an operator, or use its public feed."
 featured_heading:
   type: string
   default: "Featured"
