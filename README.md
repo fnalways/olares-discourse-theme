@@ -1,9 +1,10 @@
 # Olares Community
 
-**v0.8.0 GitHub 内容预览版。** 这是 Discourse 主题组件，不是服务器插件。安装一次后，运营通过 GitHub 内容仓库维护 Featured，不需要 Discourse admin、服务器权限或发帖。
+**v0.8.0 GitHub 内容版。** 这是 Discourse 主题组件，不是服务器插件。安装一次后，运营通过 GitHub 内容仓库维护 Featured，不需要 Discourse admin、服务器权限或发帖。
 
-本次只发布到 `codex/github-featured` 分支，线上 `main` 不变。没有在论坛安装、关联或启用这版组件。
+组件代码位于 `codex/github-featured` 分支。正式接入使用已经验证的同一份代码，主题仓库 `main` 保留旧版。
 
+- [正式启用与日常维护](docs/LIVE.zh-CN.md)
 - [组件安装与个人预览](docs/INSTALL.zh-CN.md)
 - [运营内容仓库](https://github.com/fnalways/olares-community-content)
 - [运营网页操作说明](https://github.com/fnalways/olares-community-content/blob/main/docs/OPERATIONS.zh-CN.md)
