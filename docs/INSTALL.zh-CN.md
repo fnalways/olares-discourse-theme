@@ -1,85 +1,68 @@
-> 本文为原设置模式说明。独立 Featured 管理插件请先看 [新版说明](FEATURED-PLUGIN.zh-CN.md)，不要照本文更新生产组件。
+# 安装组件，仅自己预览
 
-# 安装组件，再关联测试主题预览
+这版只需要 Discourse admin，不需要服务器权限、SSH、重建论坛，也不需要安装之前的服务器插件。
 
-按这个顺序操作：**个人 GitHub 仓库 → 安装组件 → 创建测试主题 → 关联组件 → Preview**。本次停在预览，不启用到正式主题。
+线上论坛已经有旧版组件，不要删除、更新或改动旧组件的关联。把新版作为独立组件安装，先使用它的 Preview。
 
-“主题”承载论坛整体外观；“组件”添加 Featured 和本次设计的样式。创建主题与安装组件是两个独立操作，最后通过 **Included components** 关联起来。“测试主题”只是一个用于预览的普通主题，不是另建一套论坛。
+## 1. 安装新的组件实例
 
-## 已安装 0.3.0 时怎样更新
+进入 **Admin → Appearance → Themes & components → Components → Install → From a Git repository**。界面名称可能因版本略有不同。
 
-打开现有 Olares Community 组件，确认只关联 Olares Community Preview，点击 **Check for updates**，出现新版本后点击 **Update**。无需重复安装或删除旧组件。在测试父主题中关闭 **Enable welcome banner**，将 **Search experience** 设为 **Search field in site header**，再点 **Preview**。保留非默认、用户不可选状态。普通站点公告和管理员预览提示保持原生行为。
+```text
+Repository URL:
+https://github.com/fnalways/olares-discourse-theme
 
-论坛主导航使用 `forum_links`，桌面顶栏链接使用 `header_links`，站外资源使用 `resource_links`，轮播继续使用 `featured_items`。若父主题已带相同外链，请隐藏重复项。桌面和手机共用侧栏。标签功能启用时显示 Tags。具有私信权限的用户可通过 Messages 打开自己的收件箱，管理员和版主可通过 Admin 进入后台。快捷分类对应 Olares 的公告、求助和社区分享，分类 ID 分别为 6、5、10。
+Advanced → Branch:
+codex/github-featured
+```
 
-## 1. 使用个人 GitHub 仓库
+必须填写分支。不要选择 `main`，也不要在旧组件页面上更改分支。公开仓库不需要 SSH key。
 
-源码仓库：[fnalways/olares-discourse-theme](https://github.com/fnalways/olares-discourse-theme)。使用个人账号即可，不需要团队仓库。
+安装成功后，把这份新组件重命名为 **Olares GitHub Preview**，便于与线上组件区分。`Include component on these themes` 暂时留空，不选择线上主题，不选择全部主题。
 
-| 项目 | 填写内容 |
-|---|---|
-| 仓库类型 | 公开仓库 |
-| Discourse 安装地址 | `https://github.com/fnalways/olares-discourse-theme.git` |
-| 分支 | `main` |
+如果后台阻止同仓库重复 Git 安装，可以从本分支最新成功的 GitHub Actions 中下载 `olares-community-component` 产物，解压后用里面的 `olares-community-0.8.0.tar.gz` 在 **From your device** 安装为新组件；这是独立副本，不替换旧组件。
 
-仓库根目录直接放置 `about.json` 和 `settings.yml`。GitHub 是组件的安装和更新来源；实际效果在 Discourse 的 **Preview** 中查看，不是在 GitHub 网页预览。
+## 2. 设置 GitHub 数据源
 
-## 2. 先安装组件
+只修改刚安装的 **Olares GitHub Preview**：
 
-1. 用管理员账号进入 **Admin → Appearance → Themes and components**，切换到 **Components**。
-2. 点击 **Install → From a git repository**。
-3. 粘贴上面的安装地址；如果有分支输入框，填写 `main`。
-4. 直接点击 **Install**。公开仓库不需要 SSH 公钥、Deploy key 或 GitHub token。
-5. 安装后应能看到 **Olares Community** 组件。此时先不关联任何正式主题，也不要选择应用到全部主题。
+| 设置 | 值 |
+| --- | --- |
+| `show_featured` | 开启 |
+| `featured_source` | `github` |
+| `featured_feed_url` | `https://raw.githubusercontent.com/fnalways/olares-community-content/preview-data/featured.json` |
 
-如果之前已经打开 SSH 安装窗口，请关闭后重新打开，将仓库地址换成上面的 HTTPS 地址；无需继续处理之前的密钥长度报错。
+不要填写 GitHub 登录信息、token 或 Discourse API key。这个地址提供公开的只读数据。
 
-完成这一步，只是将组件装进后台。还没有把它应用到访客正在使用的主题。安装入口参考：[Discourse 官方说明](https://meta.discourse.org/t/how-do-i-install-a-custom-theme-on-my-discourse-instance/306418)。
+侧栏、标题、分类等设置是新组件自己的设置。若你在线上后台做过修改，需要将相同值复制到这个预览组件；不要修改旧组件。
 
-## 3. 创建测试主题，关联组件并预览
+## 3. 点击 Preview
 
-1. 回到 **Themes and components**，切换到 **Themes**。
-2. 点击 **Install → Create new**。类型选择 **Theme**，名称填写 `Olares Preview`，点击创建。
-3. 这个主题**不要设为默认主题，不要开启 Allow users to select**。测试主题名称没有特殊功能，只是便于辨认。
-4. 打开 `Olares Preview` 的详情，在 **Included components** 中添加刚安装的 **Olares Community**。
-5. 点击这个主题的 **Preview**，在打开的预览页面查看首页、Latest、分类和帖子详情。
+在新组件页面点击 **Preview**，先以组件自带预览检查首页。它不会把新组件设为全站默认。通过预览工具退出即可回到正常论坛。
 
-也可以从组件页面的 **Include component on these themes** 中只选择 `Olares Preview`，两种操作是同一关联关系。**不是在创建测试主题的窗口里再执行 Git 安装。** 官方操作位置见 [主题与组件指南](https://meta.discourse.org/t/beginners-guide-to-using-discourse-themes/91966)。
+如果需要连同当前父主题的自定义效果一起检查，再新建或导入一份相同基础主题作为 **Olares Preview**：不设默认，不允许用户选择，只关联新组件；不要同时关联旧 Olares 组件和新组件。然后点击这个主题的 Preview。已有其他组件的设置不要直接修改，因为它们可能仍与线上主题共享。
 
-新建的普通主题不会自动复制现有正式主题的自定义导航、配色和其他组件。先选浅色配色查看本组件效果；需要复现现有顶部导航时，只在测试主题上关联相应导航组件。不要为了预览改动正式主题或全站设置。
+预览副本与正式论坛使用同一套话题数据，但样式和 Featured 数据源只在预览中切换，不会生成测试帖子。
 
-## 4. 编辑 Featured，再刷新预览
+## 4. 确认隔离
 
-在 **Components → Olares Community → Settings** 中：
+- 预览窗口：显示 GitHub 内容仓库里的卡片。
+- 无痕窗口直接打开普通论坛地址：仍显示原线上主题和原 Featured。
+- 你和运营以后改内容，只改 [内容仓库](https://github.com/fnalways/olares-community-content)。等 Actions 发布成功后刷新预览页，不需要点组件 Update。
 
-1. 编辑 `featured_items`，确认三条初始示例仍是希望推荐的公开内容；替换或隐藏不需要的条目。
-2. 按 [Featured 指南](FEATURED.zh-CN.md) 上传封面、填写标题和目标链接。
-3. 按照[侧栏编辑指南](SIDEBAR.zh-CN.md)调整 `forum_links` 和 `resource_links`。
-4. 通用 Docs 入口保留在现有顶部导航中。本组件的默认侧栏不会再添加一个通用 Docs；具体指南仍可作为 Featured 内容。
-5. 如要修改首页标题、简介或按钮文字，直接编辑 `home_title`、`home_description`、`start_discussion_label`。
+组件只在首页请求数据。GitHub 部署和 CDN 缓存可能有几分钟延迟；已打开的页面不会自动推送刷新。没有关联讨论的卡片不显示讨论入口。
 
-设置保存后刷新测试预览。新增上传的图片由 Discourse 管理，不需要放到 GitHub。
+## 常见情况
 
-## 5. 预览时核对原生论坛配置
+- 看不到新设置：检查装的是否为 `codex/github-featured` 分支。
+- 有标题但没有卡片：先查看内容仓库 Actions 和数据 URL。管理员在加载失败时会看到提示。全部卡片下架时不显示旧卡片作为兜底。
+- 封面失败：检查图片路径、部署和网络。卡片会保留文字占位，不会破坏讨论列表。
+- 数据或图片被自定义 CSP/代理拦截：交给论坛管理员检查浏览器控制台与允许的来源；不要关闭安全策略。本组件不加载外部脚本。
 
-- **首页**：Featured 只在未筛选的论坛根路径显示。Discussions 进入 `/latest`，保留筛选、草稿与发帖工具。预览时先查看论坛根路径；站点默认首页会影响所有访客，本次不修改。以后正式启用时再决定是否让 Latest 成为默认入口。分类、标签、帖子详情和带筛选条件的列表不显示 Featured。
-- **子路径**：支持 Olares 的 `/forum/` 部署。关联话题可填 `/t/slug/123`，组件会补上论坛挂载路径；已经带 `/forum/` 的路径不会重复添加。目标内容和外部图片建议填写完整 HTTPS 地址。
-- **置顶**：继续在帖子管理菜单中设置全站置顶或分类置顶。组件只显示当前访问者真实的置顶状态，不把 Featured 当作置顶。Discourse 的自动取消个人置顶、已读和手动取消规则仍生效。
-- **子分类**：预览沿用现有父分类、子分类、颜色和显示设置；这些属于全站内容配置，本次不为测试而修改。双色方块自动读取父子分类颜色，不需要维护额外的颜色表。
-- **现有欢迎横幅**：组件不会新增欢迎横幅，也不会删除论坛现有公告。如果原有父主题附带 Welcome Banner 组件，可只在测试父主题中停用它；若是站点级 banner topic，则先记录，在上线方案中单独决定，测试时不要擅自修改全站内容。
-- **原生功能**：帖子权限、创建话题、回复、搜索、订阅、通知和分页继续交给 Discourse。不会添加网站营销 footer；原生列表底部的加载更多等功能保留。
+## 本次不做的操作
 
-## 6. 本次停在预览，不启用正式主题
+不关联线上主题、不修改默认主题、不合并到主题 `main`、不创建生产 feed。公开预览数据本身任何人都可读取；这里的隔离是线上展示隔离，不是保密功能。
 
-按 [验收清单](VALIDATION.md#安装后的验收清单) 检查桌面和手机，以及管理员、普通成员、访客三种身份。已核对管理员桌面预览，其他身份和手机仍需单独验证。
+未来正式启用需要单独确认并迁移数据源。当前没有自动上线论坛的工作流。
 
-安装了旧版演示组件时，在测试父主题中解除旧组件关联，再关联这一版，避免重复首页和样式。旧版设置键与 0.3.0 不完全一致，没有自动迁移；先备份旧设置，再在新表单中录入内容。
-
-回退时解除新组件与相应父主题的关联，或关闭其 `enabled` 设置，再刷新。不要通过删除帖子、分类或上传资源来回退样式。以后若启用到了正式主题，回退同样在主题关联中处理。
-
-
-## 备选：用本地安装包代替 Git 安装
-
-如果暂时不使用 Git 安装，第 2 步可改为 **Install → From your device**，上传 `olares-community-0.5.0.tar.gz`。安装完成后，照常执行第 3 步关联测试主题并 Preview。
-
-不要上传源码 ZIP 或原型 HTML。长期更新使用 Git 安装更方便；从上传安装切换到另一个 Git 安装实例前，先备份已编辑的内容，迁移说明见 [GitHub 维护指南](GITHUB.zh-CN.md)。
+参考：[官方主题组件安装说明](https://meta.discourse.org/t/installing-a-theme-or-theme-component/63682)。

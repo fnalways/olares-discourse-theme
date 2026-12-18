@@ -1,6 +1,6 @@
 {
   "name": "olares-discourse-theme",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -18,5 +18,5 @@
     "sass": "^1.93.0",
     "yaml": "^2.8.0"
   },
-  "description": "Olares Discourse theme component with admin-editable Featured content"
+  "description": "Olares Discourse theme component with GitHub-managed Featured content"
 }

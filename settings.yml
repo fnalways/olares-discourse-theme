@@ -42,9 +42,12 @@ featured_source:
   default: settings
   choices:
     - settings
-    - plugin_preview
-    - plugin
-  description: "Keep existing settings, preview the independent plugin as an operator, or use its public feed."
+    - github
+  description: "settings preserves existing cards; github reads the public content feed. Configure only on a separate preview component first."
+featured_feed_url:
+  type: string
+  default: ""
+  description: "Public HTTPS JSON feed from the content repository. No API keys or credentials. Used only with featured_source: github."
 featured_heading:
   type: string
   default: "Featured"

@@ -13,7 +13,8 @@ zh_CN:
       home_description: "首页欢迎语。"
       start_discussion_label: "原生发帖入口的按钮文字。"
       show_featured: "仅在未筛选的首页显示 Featured。"
-      featured_source: "Featured 数据源。settings 保留原卡片；plugin_preview 仅供获授权运营预览；plugin 读取公共数据。"
+      featured_source: "settings 保留原卡片；github 读取 GitHub 内容仓库提供的公开数据。"
+      featured_feed_url: "公开 HTTPS JSON 数据地址。先在单独的预览组件上填写预览地址，不填写 API 密钥。"
       featured_heading: "Featured 区域标题。"
       discussion_label: "填写关联话题时显示的链接文字。"
       forum_heading: "论坛导航标题。默认留空，不显示标题。"
@@ -97,9 +98,7 @@ zh_CN:
             hidden:
               label: "隐藏此链接"
   featured:
-    manage: "管理 Featured"
-    preview: "运营预览：这些卡片不会向普通访客提供。"
-    load_failed: "无法加载 Featured，请确认插件已启用并刷新页面。"
+    load_failed: "无法加载 Featured。请检查数据地址、GitHub 发布结果和浏览器网络连接，然后刷新。"
     loading: "正在加载 Featured…"
     previous: "上一条精选内容"
     next: "下一条精选内容"

@@ -1,0 +1,128 @@
+name: Discourse browser preview
+on:
+  push:
+    branches: [codex/github-featured]
+    paths-ignore: ["docs/**", "README.md"]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: github-featured-browser-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  discourse:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: discourse
+          POSTGRES_PASSWORD: discourse
+          POSTGRES_DB: postgres
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 10s --health-timeout 5s --health-retries 5
+      redis:
+        image: redis:7
+        ports: ["6379:6379"]
+    env:
+      RAILS_ENV: test
+      PGHOST: localhost
+      PGUSER: discourse
+      PGPASSWORD: discourse
+      LOAD_PLUGINS: 1
+      CHEAP_SOURCE_MAPS: 1
+      PARALLEL_TEST_PROCESSORS: 1
+    defaults:
+      run:
+        working-directory: discourse
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: discourse/discourse
+          ref: 9e41a3e35c678fa9fda734245396cf5a94d921b4
+          path: discourse
+      - uses: actions/checkout@v4
+        with:
+          path: discourse/tmp/olares-featured-theme
+      - name: System libraries
+        run: sudo apt-get update -qq && sudo apt-get install -y libvips-dev libpq-dev libjpeg-dev imagemagick
+      - uses: actions/cache/restore@v4
+        id: imagemagick
+        with:
+          path: ~/.cache/olares-imagemagick7
+          key: ubuntu24-imagemagick-7.1.2-27-no-lcms-v1
+      - name: Build the image tool version used by this Discourse release
+        if: steps.imagemagick.outputs.cache-hit != 'true'
+        run: |
+          curl --fail --location --silent --show-error https://github.com/ImageMagick/ImageMagick/archive/7.1.2-27.tar.gz -o "$RUNNER_TEMP/imagemagick.tar.gz"
+          echo "485dad5226fda2417ea65f3eb6e3f63e7d5dfacacdf6f57f9c39b6ef1e3cb667  $RUNNER_TEMP/imagemagick.tar.gz" | sha256sum --check
+          tar -xf "$RUNNER_TEMP/imagemagick.tar.gz" -C "$RUNNER_TEMP"
+          cd "$RUNNER_TEMP/ImageMagick-7.1.2-27"
+          ./configure --prefix=/usr/local/lib/imagemagick7 --disable-shared --enable-static --without-magick-plus-plus --without-perl --without-lcms --without-x --disable-openmp --with-png --with-jpeg --with-webp --with-freetype
+          make -j2
+          sudo make install
+          mkdir -p "$HOME/.cache"
+          sudo cp -a /usr/local/lib/imagemagick7 "$HOME/.cache/olares-imagemagick7"
+          sudo chown -R "$USER" "$HOME/.cache/olares-imagemagick7"
+      - uses: actions/cache/save@v4
+        if: steps.imagemagick.outputs.cache-hit != 'true'
+        with:
+          path: ~/.cache/olares-imagemagick7
+          key: ubuntu24-imagemagick-7.1.2-27-no-lcms-v1
+      - name: Install image tools in sandbox-supported system paths
+        run: |
+          sudo mkdir -p /usr/local/lib/imagemagick7
+          sudo cp -a "$HOME/.cache/olares-imagemagick7/." /usr/local/lib/imagemagick7/
+          echo /usr/local/lib/imagemagick7/bin >> "$GITHUB_PATH"
+          /usr/local/lib/imagemagick7/bin/magick --version
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.4.8'
+          bundler: '4.0.11'
+          bundler-cache: true
+          working-directory: discourse
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: JavaScript dependencies
+        run: |
+          corepack enable
+          corepack install
+          pnpm install --frozen-lockfile
+      - name: Database and production autoloading
+        id: database
+        run: |
+          bin/rake db:create db:migrate
+          bin/rails zeitwerk:check
+          bin/rails runner 'puts({ vips: GlobalSetting.enable_vips_image_processing, avatar_version: LetterAvatar.version }.inspect); identity = LetterAvatar::Identity.from_username("preview"); LetterAvatar.generate_fullsize(identity); source = LetterAvatar.fullsize_path(identity); target = LetterAvatar.cached_path(identity, 48); OptimizedImage.resize(source, target, 48, 48, raise_on_error: true); abort "Image preflight failed" unless File.exist?(target)' 
+      - name: Install isolated system spec
+        run: cp tmp/olares-featured-theme/tests/discourse/featured_spec.rb spec/system/olares_github_featured_spec.rb
+      - name: Install Chromium
+        if: ${{ !cancelled() && steps.database.conclusion == 'success' }}
+        run: |
+          pnpm playwright install --with-deps --no-shell chromium
+          if bundle info mini_capybara_driver >/dev/null 2>&1; then bundle exec mini_capybara_driver install chromium --headless-shell; fi
+      - name: Build real Discourse frontend
+        id: frontend
+        if: ${{ !cancelled() && steps.database.conclusion == 'success' }}
+        env:
+          EMBER_ENV: development
+          DISCOURSE_DOWNLOAD_PRE_BUILT_ASSETS: 1
+        run: script/assemble_ember_build.rb
+      - name: Read GitHub content in the real theme
+        if: ${{ !cancelled() && steps.frontend.conclusion == 'success' }}
+        env:
+          CAPYBARA_DEFAULT_MAX_WAIT_TIME: 15
+          OLARES_FEATURED_THEME_PATH: ${{ github.workspace }}/discourse/tmp/olares-featured-theme
+        run: bundle exec rspec spec/system/olares_github_featured_spec.rb --format documentation
+      - name: UI screenshots and failure evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: github-featured-ui
+          path: |
+            discourse/tmp/featured-*.png
+            discourse/tmp/capybara/*
+          if-no-files-found: ignore

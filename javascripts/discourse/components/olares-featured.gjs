@@ -1,8 +1,7 @@
 import Component from "@glimmer/component";
 import { tracked } from "@glimmer/tracking";
 import { service } from "@ember/service";
-import { ajax } from "discourse/lib/ajax";
-import { featuredEndpoint, pluginFeatured } from "../lib/olares-featured-source";
+import { loadGithubFeatured } from "../lib/olares-featured-source";
 import { action } from "@ember/object";
 import { on } from "@ember/modifier";
 import { registerDestructor } from "@ember/destroyable";
@@ -25,31 +24,31 @@ export default class OlaresFeatured extends Component {
 
   constructor() {
     super(...arguments);
-    registerDestructor(this, () => { this.rail = null; });
+    registerDestructor(this, () => { this.rail = null; this.request?.abort(); });
     this.loadItems();
   }
   get items() {
     return settings.featured_source === "settings" ? cleanFeatured(settings.featured_items, getURL("/")) : this.remoteItems;
   }
-  get canManage() { return Boolean(this.currentUser?.can_manage_olares_featured); }
-  get manageUrl() { return getURL("/olares-featured/manage"); }
-  get pluginMode() { return settings.featured_source !== "settings"; }
-  get previewOnly() { return settings.featured_source === "plugin_preview"; }
+  get showStatus() { return Boolean(this.currentUser?.admin) && settings.featured_source === "github"; }
   async loadItems() {
-    if (!settings.show_featured) return;
-    const endpoint = featuredEndpoint(settings.featured_source, this.canManage);
-    if (!endpoint) return;
+    if (!settings.show_featured || settings.featured_source !== "github") return;
+    this.request = new AbortController();
+    const timeout = setTimeout(() => this.request.abort(), 8000);
     this.loading = true;
     try {
-      const data = await ajax(endpoint);
-      if (!this.isDestroying && !this.isDestroyed) this.remoteItems = pluginFeatured(data, getURL("/"));
+      const items = await loadGithubFeatured(settings.featured_feed_url, {
+        base: getURL("/"), origin: window.location.origin, signal: this.request.signal,
+      });
+      if (!this.isDestroying && !this.isDestroyed) this.remoteItems = items;
     } catch {
       if (!this.isDestroying && !this.isDestroyed) this.loadFailed = true;
     } finally {
+      clearTimeout(timeout);
       if (!this.isDestroying && !this.isDestroyed) this.loading = false;
     }
   }
-  get visible() { return settings.show_featured && (this.items.length > 0 || this.canManage); }
+  get visible() { return settings.show_featured && (this.items.length > 0 || this.showStatus); }
   get heading() { return settings.featured_heading; }
   get discussionLabel() { return settings.discussion_label; }
   get previousLabel() { return i18n(themePrefix("featured.previous")); }
@@ -113,7 +112,6 @@ export default class OlaresFeatured extends Component {
       <section class="oc-featured" aria-label={{this.heading}}>
         <div class="oc-featured-heading">
           <h2>{{this.heading}}</h2>
-          {{#if this.canManage}}<a class="oc-featured-manage" href={{this.manageUrl}}>{{i18n (themePrefix "featured.manage")}}</a>{{/if}}
           {{#if this.overflow}}
             <div class="oc-featured-controls" {{on "keydown" this.keydown}}>
               <span class="oc-featured-position" aria-live="polite" aria-atomic="true">{{this.positionLabel}}</span>
@@ -122,8 +120,7 @@ export default class OlaresFeatured extends Component {
             </div>
           {{/if}}
         </div>
-        {{#if this.canManage}}
-          {{#if this.previewOnly}}<p class="oc-featured-note">{{i18n (themePrefix "featured.preview")}}</p>{{/if}}
+        {{#if this.showStatus}}
           {{#if this.loadFailed}}<p class="oc-featured-note" role="status">{{i18n (themePrefix "featured.load_failed")}}</p>{{/if}}
           {{#if this.loading}}<p class="oc-featured-note" role="status">{{i18n (themePrefix "featured.loading")}}</p>{{/if}}
         {{/if}}

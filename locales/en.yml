@@ -13,7 +13,8 @@ en:
       home_description: "Short welcome sentence."
       start_discussion_label: "Label for the native new-topic entry."
       show_featured: "Show Featured on the unfiltered homepage only."
-      featured_source: "Featured source. settings preserves existing cards; plugin_preview is for authorized operators only; plugin reads the public feed."
+      featured_source: "settings preserves existing cards; github reads the public GitHub content feed."
+      featured_feed_url: "Public HTTPS JSON feed. Start with the preview feed on a separate preview component. Never include API keys."
       featured_heading: "Featured section heading."
       discussion_label: "Link label shown only when a related topic URL is supplied."
       forum_heading: "Optional heading for the forum links. Blank hides the heading."
@@ -97,9 +98,7 @@ en:
             hidden:
               label: "Hide this link"
   featured:
-    manage: "Manage Featured"
-    preview: "Operator preview. These cards are not being served to visitors."
-    load_failed: "Could not load Featured. Check the plugin is enabled and refresh this page."
+    load_failed: "Could not load Featured. Check the feed URL, GitHub deployment and browser network access, then refresh."
     loading: "Loading Featured…"
     previous: "Previous featured item"
     next: "Next featured item"
