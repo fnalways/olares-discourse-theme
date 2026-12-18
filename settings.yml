@@ -2,6 +2,10 @@ enabled:
   type: bool
   default: true
   description: "Enable this component on its attached themes."
+track_forum_clicks:
+  type: bool
+  default: true
+  description: "Use the existing Discourse GA4 tag for link clicks outside theme preview."
 refine_forum_styles:
   type: bool
   default: true

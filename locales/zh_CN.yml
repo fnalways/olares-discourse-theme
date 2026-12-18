@@ -3,6 +3,7 @@ zh_CN:
     description: "Olares 社区样式，包含后台可编辑的 Featured、小头像和原生分类层级。"
     settings:
       enabled: "在绑定此组件的主题上启用 Olares Community。"
+      track_forum_clicks: "复用论坛已有的 GA4 统计链接点击。跳过主题预览、私信和管理工具，不加载额外脚本。"
       refine_forum_styles: "应用已确认的字体、间距和单个双色分类方块。"
       use_geist_font: "使用随组件提供的 Geist 字体。关闭后沿用主主题字体。"
       compact_participants: "使用 24px 头像；手机上合并展示发帖人和参与者。"

@@ -2,7 +2,7 @@ import Component from "@glimmer/component";
 import { service } from "@ember/service";
 import getURL from "discourse/lib/get-url";
 import { i18n } from "discourse-i18n";
-import { sidebarGroups } from "../lib/olares-community";
+import { navigationReferrerPolicy, sidebarGroups, useCommunitySidebar } from "../lib/olares-community";
 
 const icons = {
   overview: "M3 10 12 3l9 7v11H3z M9 21v-8h6v8",
@@ -29,7 +29,10 @@ export default class OlaresSidebar extends Component {
   @service sidebarState;
   get visible() {
     return this.sidebarState.showMainPanel &&
-      !/\/(?:admin|my|u|review|chat)(?:\/|$)/.test(this.router.currentURL || "");
+      useCommunitySidebar(this.router.currentURL, getURL("/"));
+  }
+  get referrerPolicy() {
+    return navigationReferrerPolicy(this.router.currentURL, getURL("/"));
   }
   get groups() {
     return sidebarGroups(settings, {
@@ -54,7 +57,7 @@ export default class OlaresSidebar extends Component {
         {{#each this.groups as |group|}}
           {{#if group.heading}}<h2>{{group.heading}}</h2>{{/if}}
           {{#each group.links as |link|}}
-            <a href={{link.href}} aria-current={{link.current}} target={{link.target}} rel={{link.rel}}>
+            <a data-oc-label={{link.title}} referrerpolicy={{this.referrerPolicy}} href={{link.href}} aria-current={{link.current}} target={{link.target}} rel={{link.rel}}>
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d={{link.icon}}/></svg>
               {{link.label}}
               {{#if link.outward}}

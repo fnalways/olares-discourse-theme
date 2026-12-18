@@ -80,9 +80,9 @@ for (const locale of ["en", "zh_CN"]) {
   for (const [, key] of sources.matchAll(/themePrefix\("([^\"]+)"\)/g)) assert.ok(key.split(".").reduce((v,k)=>v?.[k], data), `${locale}: ${key}`);
 }
 for (const [, key] of sources.matchAll(/settings\.([a-z_]+)/g)) assert.ok(settings[key], `Missing setting ${key}`);
-assert.doesNotMatch(sources, /renderInOutlet\(["'][^"']*footer|gtag\(|analytics\.track|googletagmanager|<iframe|setInterval\(/);
+assert.doesNotMatch(sources, /renderInOutlet\(["'][^"']*footer|analytics\.track|googletagmanager|google-analytics\.com|noreferrer|<iframe|setInterval\(/);
 assert.doesNotMatch(sources, /subpage-data|localhost:|127\.0\.0\.1|topic\.html|categories\.html/);
 assert.ok(scss.includes("aspect-ratio: 16 / 9"));
 assert.ok(scss.includes("width: 24px; height: 24px"));
-console.log("Validated admin schema, bilingual field labels, source boundaries and no added analytics/footer/player.");
+console.log("Validated admin schema, bilingual field labels, source boundaries and no extra tracker scripts/footer/player.");
 console.log("Static validation only. A real Discourse test-theme installation is still required before activation.");

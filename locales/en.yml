@@ -3,6 +3,7 @@ en:
     description: "Olares community layout with editable Featured cards, compact participants and native category hierarchy."
     settings:
       enabled: "Enable Olares Community on the themes this component is attached to."
+      track_forum_clicks: "Send community link clicks to the existing GA4 tag. Skips theme previews, private messages and staff tools. Does not load a tracker."
       refine_forum_styles: "Apply the approved forum typography, spacing and single-square category colors."
       use_geist_font: "Use the bundled Geist font. Turn off to inherit the parent theme font."
       compact_participants: "Use 24px avatars. On mobile, show author and participants together."

@@ -159,7 +159,7 @@ test("both groups accept custom labels, order, icons, tab targets and visibility
     assert.equal(links[0].translation, null);
     assert.equal(links[0].href, "/forum/latest");
     assert.equal(links[0].target, "_blank");
-    assert.equal(links[0].rel, "noopener noreferrer");
+    assert.equal(links[0].rel, "noopener");
     assert.equal(links[1].target, null);
     assert.equal(groups.flatMap(g => g.links).filter(l => l.current).length, 1);
   }

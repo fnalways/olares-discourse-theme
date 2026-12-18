@@ -1,3 +1,4 @@
+import { registerDestructor } from "@ember/destroyable";
 import { apiInitializer } from "discourse/lib/api";
 import OlaresSidebar from "../components/olares-sidebar";
 import OlaresHeader from "../components/olares-header";
@@ -7,10 +8,21 @@ import OlaresMobilePeople from "../components/olares-mobile-people";
 import OlaresMobileAvatar from "../components/olares-mobile-avatar";
 import OlaresPinnedLabel from "../components/olares-pinned-label";
 import getURL from "discourse/lib/get-url";
-import { sidebarGroups } from "../lib/olares-community";
+import { installForumClicks } from "../lib/olares-clicks";
+import { basePath, forumPath, sidebarGroups } from "../lib/olares-community";
 
 export default apiInitializer((api) => {
   if (!settings.enabled) return;
+  if (settings.track_forum_clicks) {
+    const router = api.container.lookup("service:router");
+    const mount = basePath(getURL("/"));
+    const cleanup = installForumClicks({
+      win: window, mount,
+      currentPath: () => forumPath(window.location.pathname, mount),
+      getTopic: () => api.container.lookup("controller:topic")?.model,
+    });
+    if (cleanup) registerDestructor(router, cleanup);
+  }
   api.renderInOutlet("discovery-list-controls-above", OlaresHome);
   if (settings.refine_forum_styles) {
     api.renderInOutlet("before-sidebar-sections", OlaresSidebar);

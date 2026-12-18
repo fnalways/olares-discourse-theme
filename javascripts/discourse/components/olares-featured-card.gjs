@@ -9,7 +9,7 @@ export default class OlaresFeaturedCard extends Component {
   @action imageFailed() { this.failedImage = this.args.item.image; }
 
   <template>
-    <article class="oc-featured-card">
+    <article class="oc-featured-card" data-oc-label={{@item.title}}>
       <a class="oc-featured-image" href={{@item.url}} aria-label={{@item.title}}>
         {{#if this.image}}
           <img src={{this.image}} alt={{@item.imageAlt}} width="1200" height="675" loading="lazy" decoding="async" {{on "error" this.imageFailed}} />

@@ -53,6 +53,22 @@ function unmount(path, mount) {
   return local.replace(/\/+$/, "") || "/";
 }
 
+export function forumPath(url, base) {
+  return unmount((url || "").split(/[?#]/)[0], basePath(base));
+}
+
+// Keep native inbox folders, admin, review and chat tools intact.
+export function useCommunitySidebar(url, base) {
+  return !/^\/(?:admin|review|chat|my\/messages|u\/[^/]+\/messages)(?:\/|$)/.test(forumPath(url, base));
+}
+
+// Profiles, private discussions, searches and query strings can identify a user.
+// Use the browser default only on simple discovery pages.
+export function navigationReferrerPolicy(url, base) {
+  return !/[?#]/.test(url || "") && /^\/(?:latest|categories|hot|top|new|unread|c(?:\/.*)?|tags?(?:\/.*)?)?$/.test(forumPath(url, base))
+    ? null : "strict-origin";
+}
+
 function activeScore(path, current, home) {
   if (!path) return 0;
   if (path === "/") return home ? 2 : 0;
@@ -70,7 +86,7 @@ function resourceIcon(url) {
 
 export function sidebarGroups(settings, { currentUrl, base, origin, user, taggingEnabled }) {
   const mount = basePath(base);
-  const current = unmount((currentUrl || "").split(/[?#]/)[0], mount);
+  const current = forumPath(currentUrl, mount);
   const home = isHomeUrl(currentUrl, base);
 
   function group(heading, items, resources) {
@@ -96,7 +112,7 @@ export function sidebarGroups(settings, { currentUrl, base, origin, user, taggin
         icon: item.icon || id || resourceIcon(target),
         outward: !local,
         target: item.new_tab ? "_blank" : null,
-        rel: item.new_tab ? "noopener noreferrer" : null,
+        rel: item.new_tab ? "noopener" : null,
         order: Number.isInteger(item.position) ? item.position : Infinity,
         score: activeScore(path, current, home),
       }];
