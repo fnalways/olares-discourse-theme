@@ -2,7 +2,7 @@
 
 按这个顺序操作：**个人 GitHub 仓库 → 安装组件 → 创建测试主题 → 关联组件 → Preview**。本次停在预览，不启用到正式主题。
 
-本分支为 **0.6.0 发帖维护 Featured 预览版**，安装分支填写 `codex/featured-posts`。首次权限和模板配置见 [Featured 设置指南](FEATURED-SETUP.zh-CN.md)。
+本分支为 **0.6.0 发帖维护 Featured 预览版**，安装分支填写 `codex/featured-posts`。首次权限和模板配置，以及已应用主题的接入步骤，见 [Featured 设置指南](FEATURED-SETUP.zh-CN.md)。默认正文模板为英文，需要复制到分类的 Topic template 中一次。
 
 “主题”承载论坛整体外观；“组件”添加 Featured 和本次设计的样式。创建主题与安装组件是两个独立操作，最后通过 **Included components** 关联起来。“测试主题”只是一个用于预览的普通主题，不是另建一套论坛。
 

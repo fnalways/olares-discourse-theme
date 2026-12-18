@@ -12,6 +12,19 @@
 
 不要更新一个同时关联正式主题的组件实例来做预览；同一个实例的代码和设置会影响它关联的所有主题。需要复现现有预览的导航设置时，将旧测试实例的配置复制到新实例，不重置原实例。
 
+### 已经应用 Olares 主题时，怎样接入
+
+不用重做主题。需要接入的是新版组件和一个内容分类，英文正文模板放在分类的 Topic template 中。
+
+1. 查看已安装 Olares Community 组件的版本和 Git 分支。若仍跟踪 `main` 或版本为 0.5.x，点击 Update 不会获取 `codex/featured-posts` 的代码。按上面的地址与预览分支另装一个组件实例。
+2. 打开已有的**测试主题**，在 Included components 中解除旧版 Olares Community 关联，添加预览版。只在测试主题里切换，原默认主题不动。如果此前只配置了正式主题，先准备包含相同基础样式和所需组件的测试主题。
+3. 若已经安装了本分支 0.6.0 且只关联测试主题，直接检查并更新这个测试组件即可，无需重复安装。此次英文模板更新不改变组件版本号或解析规则。
+4. 接着按第 2–3 节配置分类和运营权限，将英文 Markdown 贴到该分类的 Topic template。若已有符合权限要求的 Featured 分类，直接替换它的模板，不必重新创建分类。
+5. 在测试组件 Settings 中填写第 4 节的 `featured_source`、`featured_category_id`、`featured_editor_group`。旧后台卡片不会自动变为运营帖，需要按模板录入一次。
+6. 发一篇不带 Discussion 的 Wiki 运营帖，把 `Status: draft` 改成 `Status: live`，保存后打开测试主题的首页预览。
+
+英文模板是新帖的预填正文，不是主题 HTML，也不是要粘到 `featured_items` 的内容。更新分类模板不会覆盖已经发布的帖子。分类和权限是全站数据；本次说明仅指导配置，尚未执行这些线上操作。
+
 ## 2. 创建运营组与内容分类
 
 1. 创建自定义组 `featured-editors`，加入负责维护内容的普通账号，不授予 admin、全站版主或全站编辑权限。
@@ -32,8 +45,10 @@ Reply 权限也用于检查能否编辑此分类的 Wiki。仅给运营组 Creat
 1. 在该分类的 Settings 中开启 **Make new topics wikis by default**，使新话题的第一帖自动成为 Wiki。已存在或从其他分类移入的帖子不会自动转换，需要单独转为 Wiki。
 2. 确认运营成员符合站点设置 **edit wiki post allowed groups**。如果现有设置已包含他们所属的信任等级组，无需修改；否则在保留现有组的基础上加入 `featured-editors`。
 3. 上一步是站点级 Wiki 编辑资格：新增的组也可能编辑其在其他分类中拥有回复权限的 Wiki。不要改 `edit all post groups`，不需要授予全站任意帖子编辑权。
-4. 在分类的 **Topic template** 中粘贴 [正文模板](FEATURED-TEMPLATE.md)。默认状态为“下架”，让运营人员填完再改为“展示”。
+4. 打开该分类，点击扳手或 **Edit Category**，在左侧找到 **Topic Template**，粘贴 [正文模板](FEATURED-TEMPLATE.md)。默认英文状态为 `Status: draft`，让运营人员填完再改为 `Status: live`。若分类已有中文模板，在这里替换一次即可；Git 更新不会自动覆盖分类模板，已发中文运营帖仍可识别。
 5. 如站点有低信任等级的链接/上传限制或发帖审核，确认这两个运营账号能够正常发帖、添加链接和上传图片，避免给整个站点放开限制。
+
+分类模板入口见 [官方 Topic Template 说明](https://meta.discourse.org/t/using-topic-templates-for-categories/38295)。
 
 [官方 Wiki 设置说明](https://meta.discourse.org/t/configuring-wiki-settings/30802)；[Wiki 共同编辑说明](https://meta.discourse.org/t/editing-and-creating-wiki-posts/30801)。
 
@@ -56,7 +71,7 @@ Reply 权限也用于检查能否编辑此分类的 Wiki。仅给运营组 Creat
 
 ## 5. 迁移并验收
 
-旧的 `featured_items` 不自动转成帖子；它仍保留在旧组件中。将需要保留的条目按模板逐条发成 Wiki 运营帖，上传图片、填目标链接。有独立讨论帖时才加“参与讨论”链接，没有时不添加。
+旧的 `featured_items` 不自动转成帖子；它仍保留在旧组件中。将需要保留的条目按模板逐条发成 Wiki 运营帖，上传图片、填目标链接。有独立讨论帖时才加 `Discussion` 链接，没有时不添加。
 
 使用两个普通运营账号 A 和 B，加一个非运营普通账号及无痕访客，完成：
 

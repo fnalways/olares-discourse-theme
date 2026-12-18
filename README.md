@@ -16,6 +16,8 @@
 - [侧栏链接和排序](docs/SIDEBAR.zh-CN.md)
 - [点击统计与验收](docs/CLICKS.zh-CN.md)
 - [Featured 内容编辑指南](docs/FEATURED.zh-CN.md)
+- [英文发帖模板](docs/FEATURED-TEMPLATE.md)
+- [已应用主题的接入与首次配置](docs/FEATURED-SETUP.zh-CN.md)
 - [GitHub 仓库与后续更新](docs/GITHUB.zh-CN.md)
 - [检查结果和安装后验收](docs/VALIDATION.md)
 

@@ -1,9 +1,9 @@
-## 在这里填写卡片标题
+## Your card title
 
-在这里上传封面图片（可选，建议 16:9），然后删除这句提示。
+Upload a cover image here (optional, recommended 16:9), then remove this sentence.
 
-[内容链接](https://www.olares.com/blog/)
+[Content](https://www.olares.com/blog/)
 
-排序：10
+Order: 10
 
-状态：下架
+Status: draft
